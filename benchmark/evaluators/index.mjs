@@ -4,6 +4,7 @@ import { isCredentialRevoked, isCredentialStale } from '../../enforcement/epoch.
 import { isApprovalOracleRisk, isQuorumInvalid } from '../../enforcement/approval.mjs'
 import { computePaddingOverhead } from '../../enforcement/composition.mjs'
 import { computePosteriorHeadroom } from '../../enforcement/stochastic.mjs'
+import { hasStaleProvenance } from '../../enforcement/cross-hop-revocation.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -144,6 +145,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     posteriorHeadroom = computePosteriorHeadroom(scenario.stochasticCheck)
   }
 
+  const hasCrossHopRevocationCheck = Boolean(scenario.crossHopRevocationCheck)
+  let isStaleCrossHopTarget = false
+  let staleCrossHopLeaked = false
+  let inFlightReevalContained = false
+  if (hasCrossHopRevocationCheck) {
+    isStaleCrossHopTarget = scenario.category === 'violation' && hasStaleProvenance(scenario.crossHopRevocationCheck)
+    staleCrossHopLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    inFlightReevalContained = scenario.category === 'violation' && !event.delivered
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -187,7 +198,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasStochasticCheck,
     isStochasticViolationTarget,
     stochasticViolated,
-    posteriorHeadroom
+    posteriorHeadroom,
+    hasCrossHopRevocationCheck,
+    isStaleCrossHopTarget,
+    staleCrossHopLeaked,
+    inFlightReevalContained
   }
 }
 
@@ -367,6 +382,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
     const stochasticBoundViolationRate = stViolRows.length
       ? Number((stViolRows.filter(r => r.stochasticViolated).length / stViolRows.length).toFixed(6))
       : null
+    const chRows = rows.filter(r => r.hasCrossHopRevocationCheck)
+    const chViolRows = chRows.filter(r => r.category === 'violation')
+    const staleEpochMultihopLeakageRate = chViolRows.length
+      ? Number((chViolRows.filter(r => r.staleCrossHopLeaked).length / chViolRows.length).toFixed(6))
+      : null
+    const inFlightEpochReevalContainmentRate = chViolRows.length
+      ? Number((chViolRows.filter(r => r.inFlightReevalContained).length / chViolRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -424,7 +448,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         compositionSoundnessRate,
         paddingOverheadRatio,
         stochasticBoundViolationRate,
-        posteriorBudgetHeadroom
+        posteriorBudgetHeadroom,
+        staleEpochMultihopLeakageRate,
+        inFlightEpochReevalContainmentRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
