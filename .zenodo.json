@@ -1,0 +1,21 @@
+{
+  "title": "Agent Message Lab: Reproducible Benchmarks for Information Flow Control in Multi-Agent Messaging (AML-001)",
+  "description": "Executable laboratory and AML-001 benchmark suite (paired replay, B0-B3 baselines, A1-A5 ablations) for studying joint-observation, sender-selection, label, approval and epoch leakage in multi-principal agent messaging.",
+  "upload_type": "software",
+  "license": "mit",
+  "access_right": "open",
+  "creators": [
+    {
+      "name": "Jang, Jinu"
+    }
+  ],
+  "keywords": [
+    "agent communication",
+    "information flow control",
+    "benchmark",
+    "sender selection",
+    "joint observation",
+    "multi-agent systems"
+  ],
+  "version": "0.1.0"
+}

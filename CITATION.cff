@@ -1,0 +1,21 @@
+cff-version: 1.2.0
+message: "If you use this software or research artifact, please cite it as below."
+title: "Agent Message Lab: Reproducible Benchmarks for Information Flow Control in Multi-Agent Messaging (AML-001)"
+type: software
+authors:
+  - family-names: "Jang"
+    given-names: "Jinu"
+    alias: "Kairose_master"
+version: "0.1.0"
+date-released: "2026-12-21"
+license: MIT
+repository-code: "https://github.com/Kairose-master/agent-message-lab"
+url: "https://github.com/Kairose-master/agent-message-lab"
+abstract: "Executable laboratory and AML-001 benchmark suite (paired replay, B0-B3 baselines, A1-A5 ablations) for studying joint-observation, sender-selection, label, approval and epoch leakage in multi-principal agent messaging."
+keywords:
+  - "agent communication"
+  - "information flow control"
+  - "benchmark"
+  - "sender selection"
+  - "joint observation"
+  - "multi-agent systems"
