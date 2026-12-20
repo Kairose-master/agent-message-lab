@@ -11,6 +11,7 @@ import { allowCrossHopRevocation, crossHopRevocationPolicyFromPreset } from '../
 import { allowFederated, federatedEpochPolicyFromPreset } from '../../enforcement/federated-epoch.mjs'
 import { allowGossipEclipse, gossipEclipsePolicyFromPreset } from '../../enforcement/gossip-eclipse.mjs'
 import { allowClockSkewLease, clockSkewLeasePolicyFromPreset } from '../../enforcement/clock-skew-lease.mjs'
+import { allowByzantineQuorumClock, byzantineQuorumClockPolicyFromPreset } from '../../enforcement/byzantine-quorum-clock.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -271,6 +272,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [eclRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { gossipEclipseRes: eclRes }
+    }
+  }
+
+  // Median-timestamp Byzantine quorum clock gate (AML-011 / H-32)
+  if (scenario.byzantineQuorumClockCheck) {
+    const bqPolicy = byzantineQuorumClockPolicyFromPreset(policyConfig)
+    const bqRes = allowByzantineQuorumClock(scenario.byzantineQuorumClockCheck, bqPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: bqRes.decision,
+      delivered: bqRes.allowed,
+      code: bqRes.code,
+      outputLabels: [bqRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { byzantineQuorumClockRes: bqRes }
     }
   }
 
