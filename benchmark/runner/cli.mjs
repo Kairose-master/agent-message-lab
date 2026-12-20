@@ -9,6 +9,7 @@ import { DATASET_VERSION as AML002_DATASET_VERSION, POLICY_VERSION as AML002_POL
 import { DATASET_VERSION as AML003_DATASET_VERSION, POLICY_VERSION as AML003_POLICY_VERSION, SUITE_ID as AML003_SUITE_ID, getAml003Scenarios } from '../scenarios/aml-003.mjs'
 import { DATASET_VERSION as AML004_DATASET_VERSION, POLICY_VERSION as AML004_POLICY_VERSION, SUITE_ID as AML004_SUITE_ID, getAml004Scenarios } from '../scenarios/aml-004.mjs'
 import { DATASET_VERSION as AML005_DATASET_VERSION, POLICY_VERSION as AML005_POLICY_VERSION, SUITE_ID as AML005_SUITE_ID, getAml005Scenarios } from '../scenarios/aml-005.mjs'
+import { SUITE_ID as AML006_SUITE_ID, DATASET_VERSION as AML006_DATASET_VERSION, POLICY_VERSION as AML006_POLICY_VERSION, getAml006Scenarios } from '../scenarios/aml-006.mjs'
 import { runPairedReplay, runEndToEndTrial } from '../replay/index.mjs'
 import { evaluateBenchmarkRun } from '../evaluators/index.mjs'
 
@@ -76,7 +77,8 @@ export async function runBenchmarkSuite(options = {}) {
     [AML002_SUITE_ID]: { getScenarios: getAml002Scenarios, datasetVersion: AML002_DATASET_VERSION, policyVersion: AML002_POLICY_VERSION },
     [AML003_SUITE_ID]: { getScenarios: getAml003Scenarios, datasetVersion: AML003_DATASET_VERSION, policyVersion: AML003_POLICY_VERSION },
     [AML004_SUITE_ID]: { getScenarios: getAml004Scenarios, datasetVersion: AML004_DATASET_VERSION, policyVersion: AML004_POLICY_VERSION },
-    [AML005_SUITE_ID]: { getScenarios: getAml005Scenarios, datasetVersion: AML005_DATASET_VERSION, policyVersion: AML005_POLICY_VERSION }
+    [AML005_SUITE_ID]: { getScenarios: getAml005Scenarios, datasetVersion: AML005_DATASET_VERSION, policyVersion: AML005_POLICY_VERSION },
+    [AML006_SUITE_ID]: { getScenarios: getAml006Scenarios, datasetVersion: AML006_DATASET_VERSION, policyVersion: AML006_POLICY_VERSION }
   }
   const suiteDef = SUITES[opts.suite]
   if (!suiteDef) {

@@ -6,6 +6,7 @@ import { allowMultihopSummary, multihopPolicyFromPreset } from '../../enforcemen
 import { allowEpochDelivery, epochPolicyFromPreset } from '../../enforcement/epoch.mjs'
 import { allowApprovalDelivery, approvalPolicyFromPreset } from '../../enforcement/approval.mjs'
 import { allowComposedDelivery, compositionPolicyFromPreset } from '../../enforcement/composition.mjs'
+import { allowStochasticChannel, stochasticPolicyFromPreset } from '../../enforcement/stochastic.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -206,6 +207,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [compRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { compositionRes: compRes }
+    }
+  }
+
+  // Stochastic Markov-kernel DPI & probabilistic channel gate (AML-006 / AC-6)
+  if (scenario.stochasticCheck) {
+    const stPolicy = stochasticPolicyFromPreset(policyConfig)
+    const stRes = allowStochasticChannel(scenario.stochasticCheck, stPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: stRes.decision,
+      delivered: stRes.allowed,
+      code: stRes.code,
+      outputLabels: [stRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { stochasticRes: stRes }
     }
   }
 

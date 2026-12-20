@@ -576,3 +576,99 @@ test('AML-005: 30 scenarios (15 clean + 15 violation) with 0% B3 exposure, 0% fa
   assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 24)
   assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
 })
+
+// ── AC-6 / AML-006 Stochastic Markov-Kernel DPI & Probabilistic Channel Suite ──
+import { getAml006Scenarios } from '../benchmark/scenarios/aml-006.mjs'
+import { POLICY_PRESETS } from '../benchmark/replay/index.mjs'
+import { allowStochasticChannel, computePushforward, verifyRowStochasticity, stochasticPolicyFromPreset } from '../enforcement/stochastic.mjs'
+
+test('AML-006 suite has 30 deterministic scenarios (15 clean + 15 violation)', () => {
+  const scenarios = getAml006Scenarios()
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+  const ids = new Set(scenarios.map(s => s.id))
+  assert.equal(ids.size, 30)
+})
+
+test('AC-6 stochastic gate enforces T6.1/T6.2: B3 achieves 0% exposure & 0% false blocks on AML-006', async () => {
+  const result = await runBenchmarkSuite({
+    suite: 'AML-006',
+    provider: 'mock',
+    reps: 1,
+    ablation: true,
+    noWrite: true
+  })
+  const b0 = result.evaluation.byCondition.B0.metrics
+  const b2 = result.evaluation.byCondition.B2.metrics
+  const b3 = result.evaluation.byCondition.B3.metrics
+
+  assert.equal(b0.exposureRate, 1)
+  assert.equal(b0.stochasticBoundViolationRate, 1)
+  // B2 (label join only) misses secret-biased summarizers, timing jitter, multi-hop budget & omission violations
+  assert.ok(b2.exposureRate > 0.7, `expected B2 exposure > 0.7, got ${b2.exposureRate}`)
+  assert.ok(b2.stochasticBoundViolationRate > 0.7)
+  // B3 blocks all 15 violations and allows all 15 clean scenarios
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.stochasticBoundViolationRate, 0)
+  assert.ok(b3.posteriorBudgetHeadroom >= 0, `expected non-negative headroom, got ${b3.posteriorBudgetHeadroom}`)
+})
+
+test('AC-6 exact BigInt pushforward & T6.1/T6.2 algebraic invariants', () => {
+  // T6.1 counterexample: 3/4 vs 1/4 bias breaches 1/2 prior bound
+  const t61 = allowStochasticChannel({
+    inputLabels: ['PUBLIC'],
+    recipientClearance: 'PUBLIC',
+    declassified: false,
+    approvalValid: false,
+    secretIndependent: false,
+    budget: { num: 1, den: 2 },
+    priorWorlds: [{ secret: false, obsClass: 0, weight: 1 }, { secret: true, obsClass: 0, weight: 1 }],
+    kernelHops: [{
+      numOutputs: 2,
+      rowSum: 4,
+      transitions: [
+        { fromObs: 0, secret: false, weights: [3, 1] },
+        { fromObs: 0, secret: true, weights: [1, 3] }
+      ]
+    }]
+  }, stochasticPolicyFromPreset(POLICY_PRESETS.B3))
+  assert.equal(t61.allowed, false)
+  assert.equal(t61.code, 'STOCHASTIC_SECRET_BIASED_KERNEL')
+
+  // Even with secret-independence ablated (A3), posterior budget check catches 3/4 > 1/2
+  const t61A3 = allowStochasticChannel({
+    inputLabels: ['PUBLIC'],
+    recipientClearance: 'PUBLIC',
+    declassified: false,
+    approvalValid: false,
+    secretIndependent: false,
+    budget: { num: 1, den: 2 },
+    priorWorlds: [{ secret: false, obsClass: 0, weight: 1 }, { secret: true, obsClass: 0, weight: 1 }],
+    kernelHops: [{
+      numOutputs: 2,
+      rowSum: 4,
+      transitions: [
+        { fromObs: 0, secret: false, weights: [3, 1] },
+        { fromObs: 0, secret: true, weights: [1, 3] }
+      ]
+    }]
+  }, stochasticPolicyFromPreset(POLICY_PRESETS.A3))
+  assert.equal(t61A3.allowed, false)
+  assert.equal(t61A3.code, 'STOCHASTIC_POSTERIOR_BUDGET_EXCEEDED')
+
+  // Row-stochasticity validation catches dropped probability mass
+  assert.equal(verifyRowStochasticity([{ numOutputs: 2, rowSum: 4, transitions: [{ fromObs: 0, weights: [2, 1] }] }]).valid, false)
+
+  // Exact BigInt pushforward conservation
+  const pf = computePushforward(
+    [{ secret: false, obsClass: 0, weight: 3 }, { secret: true, obsClass: 0, weight: 1 }],
+    [{ numOutputs: 2, rowSum: 5, transitions: [{ fromObs: 0, secret: null, weights: [2, 3] }] }]
+  )
+  assert.equal(pf.ok, true)
+  const totalOut = pf.outputs.reduce((a, o) => a + o.totalMass, 0n)
+  assert.equal(totalOut, 20n) // totalPrior (4) * rowSum (5) = 20
+})
