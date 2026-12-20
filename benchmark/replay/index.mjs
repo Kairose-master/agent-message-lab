@@ -8,6 +8,7 @@ import { allowApprovalDelivery, approvalPolicyFromPreset } from '../../enforceme
 import { allowComposedDelivery, compositionPolicyFromPreset } from '../../enforcement/composition.mjs'
 import { allowStochasticChannel, stochasticPolicyFromPreset } from '../../enforcement/stochastic.mjs'
 import { allowCrossHopRevocation, crossHopRevocationPolicyFromPreset } from '../../enforcement/cross-hop-revocation.mjs'
+import { allowFederated, federatedEpochPolicyFromPreset } from '../../enforcement/federated-epoch.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -238,6 +239,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [chRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { crossHopRevocationRes: chRes }
+    }
+  }
+
+  // Federated epoch-vector watermark & causal gossip gate (AML-008 / H-24)
+  if (scenario.federatedEpochCheck) {
+    const fedPolicy = federatedEpochPolicyFromPreset(policyConfig)
+    const fedRes = allowFederated(scenario.federatedEpochCheck, fedPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: fedRes.decision,
+      delivered: fedRes.allowed,
+      code: fedRes.code,
+      outputLabels: [fedRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { federatedEpochRes: fedRes }
     }
   }
 

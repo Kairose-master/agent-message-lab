@@ -1,6 +1,6 @@
 /**
  * Live Node.js adapter for the compiled Rust `ac-kernel-cli` binary (H-22).
- * Streams NDJSON evaluation requests across AML-001 .. AML-007 to `ac-kernel-cli`
+ * Streams NDJSON evaluation requests across AML-001 .. AML-008 to `ac-kernel-cli`
  * and returns exact kernel decisions plus measured end-to-end throughput.
  */
 import { existsSync } from 'node:fs'
@@ -21,7 +21,7 @@ export function resolveAcKernelBin(binPath = process.env.AC_KERNEL_BIN || DEFAUL
 
 /**
  * Evaluate an array of vector requests via the compiled Rust `ac-kernel-cli` NDJSON stream.
- * Each vector: { id?, suite: 'AML-001'..'AML-007', preset?: 'B3', nowMs?: number, input: object }
+ * Each vector: { id?, suite: 'AML-001'..'AML-008', preset?: 'B3', nowMs?: number, input: object }
  *
  * @param {Array<object>} vectors
  * @param {{ binPath?: string, timeoutMs?: number }} [opts]

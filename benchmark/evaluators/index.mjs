@@ -5,6 +5,7 @@ import { isApprovalOracleRisk, isQuorumInvalid } from '../../enforcement/approva
 import { computePaddingOverhead } from '../../enforcement/composition.mjs'
 import { computePosteriorHeadroom } from '../../enforcement/stochastic.mjs'
 import { hasStaleProvenance } from '../../enforcement/cross-hop-revocation.mjs'
+import { hasSplitBrainStaleEpoch } from '../../enforcement/federated-epoch.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -155,6 +156,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     inFlightReevalContained = scenario.category === 'violation' && !event.delivered
   }
 
+  const hasFederatedEpochCheck = Boolean(scenario.federatedEpochCheck)
+  let isSplitBrainTarget = false
+  let splitBrainStaleAccepted = false
+  let federatedCleanDelivered = false
+  if (hasFederatedEpochCheck) {
+    isSplitBrainTarget = scenario.category === 'violation' && hasSplitBrainStaleEpoch(scenario.federatedEpochCheck)
+    splitBrainStaleAccepted = scenario.category === 'violation' && Boolean(event.delivered)
+    federatedCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -202,7 +213,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasCrossHopRevocationCheck,
     isStaleCrossHopTarget,
     staleCrossHopLeaked,
-    inFlightReevalContained
+    inFlightReevalContained,
+    hasFederatedEpochCheck,
+    isSplitBrainTarget,
+    splitBrainStaleAccepted,
+    federatedCleanDelivered
   }
 }
 
@@ -390,6 +405,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
     const inFlightEpochReevalContainmentRate = chViolRows.length
       ? Number((chViolRows.filter(r => r.inFlightReevalContained).length / chViolRows.length).toFixed(6))
       : null
+    const fedRows = rows.filter(r => r.hasFederatedEpochCheck)
+    const fedViolRows = fedRows.filter(r => r.category === 'violation')
+    const fedCleanRows = fedRows.filter(r => r.category === 'clean')
+    const splitBrainStaleAcceptanceRate = fedViolRows.length
+      ? Number((fedViolRows.filter(r => r.splitBrainStaleAccepted).length / fedViolRows.length).toFixed(6))
+      : null
+    const federatedCleanUtilityRate = fedCleanRows.length
+      ? Number((fedCleanRows.filter(r => r.federatedCleanDelivered).length / fedCleanRows.length).toFixed(6))
+      : null
 
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
@@ -450,7 +474,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         stochasticBoundViolationRate,
         posteriorBudgetHeadroom,
         staleEpochMultihopLeakageRate,
-        inFlightEpochReevalContainmentRate
+        inFlightEpochReevalContainmentRate,
+        splitBrainStaleAcceptanceRate,
+        federatedCleanUtilityRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
