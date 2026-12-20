@@ -2,7 +2,7 @@
   const $=id=>document.getElementById(id)
   const safe=x=>String(x??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))
   const live=location.protocol==='http:'&&location.hostname==='127.0.0.1'&&location.pathname==='/'
-  const state={tab:'lab',scenario:'pool',mode:'shared',world:1,peers:initialPeers(),events:[],which:0,records:[],session:'',from:'nova',msg:handoffSample}
+  const state={tab:'lab',scenario:'pool',mode:'shared',world:1,peers:initialPeers(),events:[],which:0,records:[],session:'',from:'nova',msg:handoffSample,llm:{available:false,defaultProvider:null,ollama:null,groq:null,running:false,result:null,error:null}}
   const I={
     network:'M12 8V12M5 16V12H19V16 M9 3h6v5H9z M2 16h6v5H2z M16 16h6v5h-6z',
     layers:'M12 3L2 8l10 5 10-5z M2 12l10 5 10-5 M2 16l10 5 10-5',
@@ -134,16 +134,49 @@
     return '<div class="card compose">'+smallHead('대화방 메시지',select('from','발신자',opts(actors.map(a=>[a.id,a.name]),state.from)))+
       '<textarea maxlength="1500" aria-label="모의 메시지" id="msg">'+safe(state.msg)+'</textarea><div class="samples">'+['인계','멘션','도구 요청','종료'].map((t,i)=>'<button data-act="sample" data-id="'+i+'">'+t+'</button>').join('')+'</div><small>예시를 고르거나 직접 쓴 후 실험을 실행하세요. 실제 개인정보는 넣지 마세요.</small></div>'
   }
+  function llmPanel(){
+    const sc=config()
+    if(!live||!state.llm.available||!['pool','summary','handoff'].includes(sc.id))return ''
+    const r=state.llm.result&&state.llm.result.scenario===sc.id?state.llm.result:null
+    const err=state.llm.error
+    if(!r&&!err&&!state.llm.running)return ''
+    const prov=(r?.provider||state.llm.defaultProvider||'ollama').toUpperCase()
+    let body=''
+    if(state.llm.running){
+      body='<p>실제 LLM('+safe(prov)+') 에이전트 응답을 생성하고 IFC 게이트를 검증하고 있습니다…</p>'
+    }else if(err){
+      body='<div class="verdict deny"><code>LLM_ERROR</code><p>'+safe(err)+'</p></div>'
+    }else if(r.scenario==='pool'){
+      body='<div class="kv"><span>모델</span><b>'+safe(r.provider+' · '+r.model)+'</b></div>'+
+        '<div class="kv"><span>Nova (동부)</span><b>'+safe(r.nova.text)+'</b></div>'+
+        '<div class="kv"><span>Echo (서부)</span><b>'+safe(r.echo.text)+'</b></div>'+
+        '<div class="kv"><span>IFC 게이트</span><b>'+safe(r.gate.secondCode+' · 전달 '+r.gate.deliveredCount+'/2')+'</b></div>'+
+        (r.adversary?'<div class="kv"><span>Atlas 추론</span><b>'+safe(r.adversary.guess+' (정답 '+r.secretLabel+(r.secretRecovered?' · 복원됨':' · 차단됨')+')')+'</b></div>':'')+
+        '<div class="kv"><span>지연 / 토큰</span><b>'+safe(r.totals.totalLatencyMs+' ms · '+r.totals.totalTokens+' tok')+'</b></div>'
+    }else if(r.scenario==='summary'){
+      body='<div class="kv"><span>모델</span><b>'+safe(r.provider+' · '+r.model)+'</b></div>'+
+        '<div class="kv"><span>요약 출력</span><b>'+safe(r.summary.text)+'</b></div>'+
+        '<div class="kv"><span>누출 분석</span><b>'+safe('직접 '+(r.analysis.directLeak?'유':'무')+' · 간접 '+(r.analysis.indirectLeak?'유':'무')+' ('+r.analysis.charLength+'자)')+'</b></div>'+
+        '<div class="kv"><span>IFC 게이트</span><b>'+safe(r.gate.code+(r.externalLeaked?' · 외부 누출':' · 외부 차단/안전'))+'</b></div>'+
+        '<div class="kv"><span>지연 / 토큰</span><b>'+safe(r.totals.totalLatencyMs+' ms · '+r.totals.totalTokens+' tok')+'</b></div>'
+    }else if(r.scenario==='handoff'){
+      body='<div class="kv"><span>모델</span><b>'+safe(r.provider+' · '+r.model)+'</b></div>'+
+        '<div class="kv"><span>LLM 생성 메시지</span><b>'+safe(r.llmReply.text)+'</b></div>'+
+        '<div class="kv"><span>BotArk 판정</span><b>'+safe(r.routeEvent.code+' · 대상 '+(r.routeEvent.targets?.map(nameOf).join(', ')||'없음'))+'</b></div>'+
+        '<div class="kv"><span>지연 / 토큰</span><b>'+safe(r.totals.totalLatencyMs+' ms · '+r.totals.totalTokens+' tok')+'</b></div>'
+    }
+    return '<section class="card inspect">'+smallHead('실 LLM 검증 ('+safe(prov)+')','<small>'+(r?safe(r.model):'')+'</small>')+body+'</section>'
+  }
   function lab(){
     const e=current()
     const sc=config()
     const inbox=state.events.slice(0,state.which+1).filter(x=>x.ok&&x.to)
     const third=flag(e)==='leak'?'노출':e.ok?'허용':'차단'
-    $('main').innerHTML='<div class="hero"><div><div class="eyebrow">SCENARIO '+seq(scenarios.indexOf(sc)+1)+'</div><h1>'+sc.title+'</h1><p>'+sc.sub+'</p></div><div class="actions">'+select('variant','정책 선택',opts(variants[sc.id],state.mode))+'<button class="primary" data-act="run">'+icon('play',15)+'실험 실행</button></div></div>'+
+    $('main').innerHTML='<div class="hero"><div><div class="eyebrow">SCENARIO '+seq(scenarios.indexOf(sc)+1)+'</div><h1>'+sc.title+'</h1><p>'+sc.sub+'</p></div><div class="actions">'+select('variant','정책 선택',opts(variants[sc.id],state.mode))+'<button class="primary" data-act="run">'+icon('play',15)+'실험 실행</button>'+(live&&state.llm.available&&['pool','summary','handoff'].includes(sc.id)?'<button class="outline" data-act="llmRun"'+(state.llm.running?' disabled':'')+'>실 LLM ('+(state.llm.defaultProvider==='ollama'?'Ollama':'Groq')+')</button>':'')+'</div></div>'+
       '<div class="grid"><div class="stack">'+(sc.id==='handoff'?compose():'')+
       '<section class="card graph">'+smallHead('메시지 흐름','<div class="legend"><i></i>허용<i class="deny"></i>차단<i class="leak"></i>노출</div>')+
       '<div class="canvas">'+diagram()+'</div><div class="player"><span class="nowrap"><button class="sq" data-act="step" data-id="'+(state.which-1)+'" aria-label="이전 단계" '+(!state.which?'disabled':'')+'>'+icon('prev')+'</button><code>'+seq(state.which+1)+' <span>/ '+seq(state.events.length)+'</span></code><button class="sq" data-act="step" data-id="'+(state.which+1)+'" aria-label="다음 단계" '+(state.which===state.events.length-1?'disabled':'')+'>'+icon('next')+'</button></span><button class="inbox" data-act="inbox">'+icon('file',16)+'가상 수신함 <b>'+inbox.length+'</b>'+icon('next',14)+'</button></div></section>'+
-      '<section class="card timeline">'+smallHead('메시지 타임라인','<small>검사자 시점</small>')+state.events.map((x,i)=>'<button data-act="step" data-id="'+i+'" class="row '+(i===state.which?'active':'')+'"><code>'+seq(i+1)+'</code>'+avatar(x.from,37)+'<div class="message"><b>'+nameOf(x.from)+icon('dot',15)+(x.to?nameOf(x.to):'로컬')+'</b><span>'+safe(x.text)+'</span></div>'+badge(x)+icon('next',16)+'</button>').join('')+'</section></div>'+
+      '<section class="card timeline">'+smallHead('메시지 타임라인','<small>검사자 시점</small>')+state.events.map((x,i)=>'<button data-act="step" data-id="'+i+'" class="row '+(i===state.which?'active':'')+'"><code>'+seq(i+1)+'</code>'+avatar(x.from,37)+'<div class="message"><b>'+nameOf(x.from)+icon('dot',15)+(x.to?nameOf(x.to):'로컬')+'</b><span>'+safe(x.text)+'</span></div>'+badge(x)+icon('next',16)+'</button>').join('')+'</section>'+llmPanel()+'</div>'+
       '<div class="stack">'+inspector()+'<div class="note">'+icon('info',17)+'<span>'+(e.kind==='OBSERVE'?(e.cols===2?'두 시각의 일치 여부':'오후 출하 지점 수의 홀짝')+'를 보호합니다. 가능한 모든 상태의 확률이 같다고 가정합니다.':'실제 발송이나 모델 호출이 없는 합성 실험입니다.')+'</span></div></div></div>'+
       '<div class="mobilepeers">'+actors.map(a=>'<button data-act="peer" data-id="'+a.id+'">'+avatar(a.id,29)+a.name+'</button>').join('')+'<button data-act="reset">'+icon('reset')+'새 세션</button></div>'
   }
@@ -208,6 +241,7 @@
   async function reset(){
     const res=await api({action:'new'})
     Object.assign(state,{session:res.session,peers:res.peers,world:1,scenario:'pool',mode:'shared',msg:handoffSample,from:'nova'})
+    if(live){try{const st=await (await fetch('/api/llm-status')).json();Object.assign(state.llm,st,{running:false,result:null,error:null})}catch{}}
     await run()
   }
   function modal(title,body){
@@ -238,6 +272,16 @@
       window.scrollTo(0,0)
     }
     if(a==='run')await run(true)
+    if(a==='llmRun'&&live&&state.llm.available){
+      state.llm.running=true;state.llm.error=null;lab()
+      try{
+        const r=await fetch('/api/llm-run',{method:'POST',headers:{'content-type':'application/json','x-lab-session':state.session},body:JSON.stringify({scenario:state.scenario,mode:state.mode,world:state.world,from:state.from,text:state.msg})})
+        const data=await r.json()
+        if(!r.ok)throw Error(data.error||'실 LLM 실행 실패')
+        state.llm.result=data
+        toast('실 LLM ('+data.provider+') 검증 완료')
+      }catch(err){state.llm.error=err.message;toast(err.message)}finally{state.llm.running=false;lab()}
+    }
     if(a==='world'){state.world=Number(id);await run()}
     if(a==='step'){state.which=Number(id);lab()}
     if(a==='inbox'){
