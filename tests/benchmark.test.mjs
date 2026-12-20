@@ -672,3 +672,73 @@ test('AC-6 exact BigInt pushforward & T6.1/T6.2 algebraic invariants', () => {
   const totalOut = pf.outputs.reduce((a, o) => a + o.totalMass, 0n)
   assert.equal(totalOut, 20n) // totalPrior (4) * rowSum (5) = 20
 })
+
+// ── H-22 Live Rust ac-kernel-cli Adapter & 190/190 Parity Integration Test ──
+import { readFileSync as readFileSyncH22, existsSync as existsSyncH22 } from 'node:fs'
+import pathH22 from 'node:path'
+import { fileURLToPath as fileURLToPathH22 } from 'node:url'
+import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
+
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 190/190 (100%) parity across AML-001..AML-006', (t) => {
+  const binPath = resolveAcKernelBin()
+  const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
+  if (!binPath || !existsSyncH22(vecDir)) {
+    t.skip('ac-kernel-cli binary or sibling conformance vectors not present in this checkout')
+    return
+  }
+
+  const suites = [
+    ['AML-001', 'aml-001-vectors.json'],
+    ['AML-002', 'aml-002-vectors.json'],
+    ['AML-003', 'aml-003-vectors.json'],
+    ['AML-004', 'aml-004-vectors.json'],
+    ['AML-005', 'aml-005-vectors.json'],
+    ['AML-006', 'aml-006-vectors.json']
+  ]
+
+  const requests = []
+  const expected = []
+  for (const [suite, fname] of suites) {
+    const doc = JSON.parse(readFileSyncH22(pathH22.join(vecDir, fname), 'utf8'))
+    const nowMs = doc.nowMs ?? 0
+    for (const v of doc.vectors) {
+      requests.push({ id: v.id, suite, preset: 'B3', nowMs, input: v.input })
+      expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
+    }
+  }
+  assert.equal(requests.length, 190, 'expected 190 total canonical vectors across AML-001..AML-006')
+
+  const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
+  assert.equal(decisions.length, 190)
+
+  let matched = 0
+  for (let i = 0; i < requests.length; i++) {
+    const got = decisions[i]
+    const exp = expected[i]
+    assert.equal(got.ok, true, `${exp.suite}/${exp.id} returned error: ${JSON.stringify(got)}`)
+    assert.equal(got.allow, exp.allow, `${exp.suite}/${exp.id} allow mismatch`)
+    assert.equal(got.reason, exp.code, `${exp.suite}/${exp.id} reason mismatch`)
+    assert.equal(typeof got.latency_ns, 'number')
+    matched++
+  }
+  assert.equal(matched, 190)
+  assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
+  // Emit measured end-to-end NDJSON batch throughput for verification logs
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/190 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+})
+
+test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
+  const result = await runBenchmarkSuite({
+    suite: 'AML-001',
+    provider: 'mock',
+    reps: 2,
+    ablation: false,
+    noWrite: true
+  })
+  const paired = result.evaluation.pairedB2vsB3
+  assert.equal(paired.exposureReductionPercentagePoints, 80)
+  assert.equal(paired.scenarioCount, 20)
+  assert.equal(paired.scenarioLevelMcNemar.b, 16)
+  assert.equal(paired.scenarioLevelMcNemar.c, 0)
+  assert.ok(paired.scenarioLevelMcNemar.exactPValue < 0.001)
+})

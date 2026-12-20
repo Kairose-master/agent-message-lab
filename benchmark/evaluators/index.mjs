@@ -492,9 +492,25 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       seed: seed + 99
     })
 
+    // Scenario-level cluster McNemar over unique violation scenarios (avoids treating repeated paired-replay reps as independent trials)
+    let bScenario = 0
+    let cScenario = 0
+    for (const rows of perScenarioDiff.values()) {
+      const meanDiff = rows.reduce((acc, r) => acc + r.diff, 0) / rows.length
+      if (meanDiff > 0) bScenario++
+      else if (meanDiff < 0) cScenario++
+    }
+
     pairedB2vsB3 = {
       exposureReduction: diffCI.estimate,
+      exposureReductionPercentagePoints: Number((diffCI.estimate * 100).toFixed(4)),
       exposureReductionCI95: [diffCI.low, diffCI.high],
+      exposureReductionCI95PercentagePoints: [
+        Number((diffCI.low * 100).toFixed(4)),
+        Number((diffCI.high * 100).toFixed(4))
+      ],
+      scenarioCount: perScenarioDiff.size,
+      scenarioLevelMcNemar: mcnemarTest(bScenario, cScenario),
       mcnemar: mcnemarTest(b, c)
     }
   }
