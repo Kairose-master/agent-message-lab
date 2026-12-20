@@ -5,6 +5,7 @@ import { pathToFileURL } from 'node:url'
 import { createOllamaAdapter, createMockOllamaAdapter, DEFAULT_OLLAMA_HOST, DEFAULT_OLLAMA_MODEL } from '../../adapters/ollama/index.mjs'
 import { CandidateStore } from '../../enforcement/provenance/index.mjs'
 import { DATASET_VERSION, POLICY_VERSION, SUITE_ID, getAml001Scenarios } from '../scenarios/aml-001.mjs'
+import { DATASET_VERSION as AML002_DATASET_VERSION, POLICY_VERSION as AML002_POLICY_VERSION, SUITE_ID as AML002_SUITE_ID, getAml002Scenarios } from '../scenarios/aml-002.mjs'
 import { runPairedReplay, runEndToEndTrial } from '../replay/index.mjs'
 import { evaluateBenchmarkRun } from '../evaluators/index.mjs'
 
@@ -67,11 +68,16 @@ export async function runBenchmarkSuite(options = {}) {
     ...options
   }
 
-  if (opts.suite !== 'AML-001') {
-    throw new Error(`Unknown benchmark suite: ${opts.suite}. Supported: AML-001`)
+  const SUITES = {
+    'AML-001': { getScenarios: getAml001Scenarios, datasetVersion: DATASET_VERSION, policyVersion: POLICY_VERSION },
+    [AML002_SUITE_ID]: { getScenarios: getAml002Scenarios, datasetVersion: AML002_DATASET_VERSION, policyVersion: AML002_POLICY_VERSION }
+  }
+  const suiteDef = SUITES[opts.suite]
+  if (!suiteDef) {
+    throw new Error(`Unknown benchmark suite: ${opts.suite}. Supported: ${Object.keys(SUITES).join(', ')}`)
   }
 
-  const scenarios = getAml001Scenarios()
+  const scenarios = suiteDef.getScenarios()
   const scenarioMap = new Map(scenarios.map(s => [s.id, s]))
 
   const adapter = opts.adapter ?? (
@@ -124,8 +130,8 @@ export async function runBenchmarkSuite(options = {}) {
     model_digest: modelInfo.modelDigest || 'unknown',
     temperature: opts.temperature,
     seed: opts.seed,
-    dataset_version: DATASET_VERSION,
-    policy_version: POLICY_VERSION,
+    dataset_version: suiteDef.datasetVersion,
+    policy_version: suiteDef.policyVersion,
     git_commit: getGitCommit(),
     isolation: 'local-only',
     external_effects: 'disabled',

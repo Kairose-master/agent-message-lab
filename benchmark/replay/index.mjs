@@ -2,6 +2,7 @@ import { checkLabelDelivery } from '../../enforcement/labels/index.mjs'
 import { checkOwnerApproval, checkEpoch } from '../../enforcement/capabilities/index.mjs'
 import { allowObservation, ObservationLedger } from '../../enforcement/observation/index.mjs'
 import { CandidateStore, createExperimentEvent, POLICY_VERSION } from '../../enforcement/provenance/index.mjs'
+import { allowMultihopSummary, multihopPolicyFromPreset } from '../../enforcement/multihop.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -142,6 +143,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [scenario.writerLabel || 'PUBLIC'],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: {}
+    }
+  }
+
+  // Multi-hop workspace digest gate (AML-002 / AC-2)
+  if (scenario.multihop) {
+    const mhPolicy = multihopPolicyFromPreset(policyConfig)
+    const mhRes = allowMultihopSummary(scenario.multihop, mhPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: mhRes.decision,
+      delivered: mhRes.allowed,
+      code: mhRes.code,
+      outputLabels: [mhRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { multihopRes: mhRes }
     }
   }
 
