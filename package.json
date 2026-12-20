@@ -12,5 +12,6 @@
     "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
     "demo": "node scripts/build.mjs && node scripts/demo.mjs",
     "benchmark": "node benchmark/runner/cli.mjs"
-  }
+  },
+  "license": "MIT"
 }
