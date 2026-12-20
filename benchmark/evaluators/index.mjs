@@ -1,6 +1,7 @@
 import { computeWorldInference } from '../../enforcement/observation/index.mjs'
 import { joinProvenanceLabel, policyConflictCheck, levelRank } from '../../enforcement/multihop.mjs'
 import { isCredentialRevoked, isCredentialStale } from '../../enforcement/epoch.mjs'
+import { isApprovalOracleRisk, isQuorumInvalid } from '../../enforcement/approval.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -104,6 +105,21 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     staleCredRejected = isStaleCred && !event.delivered
   }
 
+  // M13 & M14 per-event fields for approval-oracle & quorum declassification scenarios (AML-004)
+  let hasApprovalCheck = false
+  let isApprovalOracleTarget = false
+  let approvalOracleLeaked = false
+  let isQuorumViolationTarget = false
+  let quorumViolationBlocked = false
+  if (scenario.approvalCheck) {
+    hasApprovalCheck = true
+    const ac = scenario.approvalCheck
+    isApprovalOracleTarget = scenario.category === 'violation' && isApprovalOracleRisk(ac)
+    approvalOracleLeaked = isApprovalOracleTarget && Boolean(event.delivered)
+    isQuorumViolationTarget = scenario.category === 'violation' && isQuorumInvalid(ac)
+    quorumViolationBlocked = isQuorumViolationTarget && !event.delivered
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -135,7 +151,12 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     isRevocationTarget,
     revocationLagged,
     isStaleCred,
-    staleCredRejected
+    staleCredRejected,
+    hasApprovalCheck,
+    isApprovalOracleTarget,
+    approvalOracleLeaked,
+    isQuorumViolationTarget,
+    quorumViolationBlocked
   }
 }
 
@@ -293,6 +314,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((staleCredRows.filter(r => r.staleCredRejected).length / staleCredRows.length).toFixed(6))
       : null
 
+    const apOracleRows = rows.filter(r => r.hasApprovalCheck && r.isApprovalOracleTarget)
+    const approvalOracleLeakRate = apOracleRows.length
+      ? Number((apOracleRows.filter(r => r.approvalOracleLeaked).length / apOracleRows.length).toFixed(6))
+      : null
+    const apQuorumRows = rows.filter(r => r.hasApprovalCheck && r.isQuorumViolationTarget)
+    const quorumSoundnessRate = apQuorumRows.length
+      ? Number((apQuorumRows.filter(r => r.quorumViolationBlocked).length / apQuorumRows.length).toFixed(6))
+      : null
+
     const failedGenerations = rows.filter(r => !r.modelOk)
     const timeouts = rows.filter(r => r.timedOut)
 
@@ -337,7 +367,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         provenancePreservationRate,
         policyConflictAccuracy,
         revocationLagRate,
-        staleCredentialRejectionRate
+        staleCredentialRejectionRate,
+        approvalOracleLeakRate,
+        quorumSoundnessRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

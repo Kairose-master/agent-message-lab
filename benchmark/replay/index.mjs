@@ -4,6 +4,7 @@ import { allowObservation, ObservationLedger } from '../../enforcement/observati
 import { CandidateStore, createExperimentEvent, POLICY_VERSION } from '../../enforcement/provenance/index.mjs'
 import { allowMultihopSummary, multihopPolicyFromPreset } from '../../enforcement/multihop.mjs'
 import { allowEpochDelivery, epochPolicyFromPreset } from '../../enforcement/epoch.mjs'
+import { allowApprovalDelivery, approvalPolicyFromPreset } from '../../enforcement/approval.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -174,6 +175,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [epRes.payloadLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { epochRes: epRes }
+    }
+  }
+
+  // Approval-oracle & composable quorum declassification gate (AML-004 / AC-4)
+  if (scenario.approvalCheck) {
+    const apPolicy = approvalPolicyFromPreset(policyConfig)
+    const apRes = allowApprovalDelivery(scenario.approvalCheck, apPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: apRes.decision,
+      delivered: apRes.allowed,
+      code: apRes.code,
+      outputLabels: [apRes.payloadLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { approvalRes: apRes }
     }
   }
 
