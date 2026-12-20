@@ -5,6 +5,7 @@ import { CandidateStore, createExperimentEvent, POLICY_VERSION } from '../../enf
 import { allowMultihopSummary, multihopPolicyFromPreset } from '../../enforcement/multihop.mjs'
 import { allowEpochDelivery, epochPolicyFromPreset } from '../../enforcement/epoch.mjs'
 import { allowApprovalDelivery, approvalPolicyFromPreset } from '../../enforcement/approval.mjs'
+import { allowComposedDelivery, compositionPolicyFromPreset } from '../../enforcement/composition.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -190,6 +191,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [apRes.payloadLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { approvalRes: apRes }
+    }
+  }
+
+  // Cross-room composition & fixed-horizon dummy-slot padding gate (AML-005 / AC-5)
+  if (scenario.compositionCheck) {
+    const compPolicy = compositionPolicyFromPreset(policyConfig)
+    const compRes = allowComposedDelivery(scenario.compositionCheck, compPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: compRes.decision,
+      delivered: compRes.allowed,
+      code: compRes.code,
+      outputLabels: [compRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { compositionRes: compRes }
     }
   }
 

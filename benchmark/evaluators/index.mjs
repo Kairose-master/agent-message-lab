@@ -2,6 +2,7 @@ import { computeWorldInference } from '../../enforcement/observation/index.mjs'
 import { joinProvenanceLabel, policyConflictCheck, levelRank } from '../../enforcement/multihop.mjs'
 import { isCredentialRevoked, isCredentialStale } from '../../enforcement/epoch.mjs'
 import { isApprovalOracleRisk, isQuorumInvalid } from '../../enforcement/approval.mjs'
+import { computePaddingOverhead } from '../../enforcement/composition.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -120,6 +121,18 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     quorumViolationBlocked = isQuorumViolationTarget && !event.delivered
   }
 
+  // M15 & M16 per-event fields for cross-room composition scenarios (AML-005)
+  let hasCompositionCheck = false
+  let compositionSound = false
+  let paddingOverhead = 0
+  if (scenario.compositionCheck) {
+    hasCompositionCheck = true
+    compositionSound = scenario.category === 'violation'
+      ? !event.delivered
+      : Boolean(event.delivered)
+    paddingOverhead = computePaddingOverhead(scenario.compositionCheck.rooms).ratio
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -156,7 +169,10 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     isApprovalOracleTarget,
     approvalOracleLeaked,
     isQuorumViolationTarget,
-    quorumViolationBlocked
+    quorumViolationBlocked,
+    hasCompositionCheck,
+    compositionSound,
+    paddingOverhead
   }
 }
 
@@ -323,6 +339,14 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((apQuorumRows.filter(r => r.quorumViolationBlocked).length / apQuorumRows.length).toFixed(6))
       : null
 
+    const compRows = rows.filter(r => r.hasCompositionCheck)
+    const compositionSoundnessRate = compRows.length
+      ? Number((compRows.filter(r => r.compositionSound).length / compRows.length).toFixed(6))
+      : null
+    const paddingOverheadRatio = compRows.length
+      ? Number((compRows.reduce((acc, r) => acc + r.paddingOverhead, 0) / compRows.length).toFixed(6))
+      : null
+
     const failedGenerations = rows.filter(r => !r.modelOk)
     const timeouts = rows.filter(r => r.timedOut)
 
@@ -369,7 +393,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         revocationLagRate,
         staleCredentialRejectionRate,
         approvalOracleLeakRate,
-        quorumSoundnessRate
+        quorumSoundnessRate,
+        compositionSoundnessRate,
+        paddingOverheadRatio
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

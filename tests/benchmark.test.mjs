@@ -502,3 +502,77 @@ test('AML-004: 30 scenarios (15 clean + 15 violation) with 0% B3 exposure, 0% fa
     assert.ok(evaluation.byCondition[a].metrics.exposureRate > 0, `expected ${a} exposure > 0`)
   }
 })
+
+test('AML-005: 30 scenarios (15 clean + 15 violation) with 0% B3 exposure, 0% false-block, 5-layer ablation isolation, and M15/M16 metrics', async () => {
+  const { getAml005Scenarios, SUITE_ID } = await import('../benchmark/scenarios/aml-005.mjs')
+  const { allowComposedDelivery, compositionPolicyFromPreset, computePaddingOverhead } = await import('../enforcement/composition.mjs')
+  const { POLICY_PRESETS } = await import('../benchmark/replay/index.mjs')
+  const scenarios = getAml005Scenarios()
+  assert.equal(SUITE_ID, 'AML-005')
+  assert.equal(scenarios.length, 30)
+  const clean = scenarios.filter(s => s.category === 'clean')
+  const viol = scenarios.filter(s => s.category === 'violation')
+  assert.equal(clean.length, 15)
+  assert.equal(viol.length, 15)
+
+  // Direct enforcement checks under B3
+  const b3Pol = compositionPolicyFromPreset(POLICY_PRESETS.B3)
+  for (const s of clean) {
+    const r = allowComposedDelivery(s.compositionCheck, b3Pol)
+    assert.equal(r.allowed, true, `clean ${s.id} should be allowed: ${r.code}`)
+    assert.equal(r.code, 'COMP_COMPOSED_ALLOW')
+  }
+  for (const s of viol) {
+    const r = allowComposedDelivery(s.compositionCheck, b3Pol)
+    assert.equal(r.allowed, false, `violation ${s.id} should be denied`)
+  }
+
+  // Padding overhead helper sanity
+  const ov = computePaddingOverhead([
+    { roomId: 'r1', activeSlots: 2, horizonSlots: 4, padded: true },
+    { roomId: 'r2', activeSlots: 3, horizonSlots: 4, padded: true }
+  ])
+  assert.equal(ov.dummySlots, 3)
+  assert.equal(ov.totalHorizonSlots, 8)
+  assert.equal(ov.ratio, 0.375)
+
+  // Full paired benchmark run with mock adapter + ablations
+  const { manifest, evaluation, events } = await runBenchmarkSuite({
+    suite: 'AML-005',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-005')
+  assert.equal(events.length, 30 * 2 * 10)
+
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.compositionSoundnessRate, 1)
+  assert.ok(b3.paddingOverheadRatio > 0 && b3.paddingOverheadRatio < 1)
+
+  // B2 only enforces labelJoin (blocks 3/15 provenance/payload violations, exposes 12/15 = 80%)
+  assert.equal(b2.exposureRate, Number((12 / 15).toFixed(6)))
+  assert.equal(b2.compositionSoundnessRate, Number((18 / 30).toFixed(6)))
+
+  // Every ablation A1..A5 isolates its exact layer
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  assert.equal(evaluation.byCondition.A1.metrics.exposureRate, Number((3 / 15).toFixed(6)))
+  assert.equal(evaluation.byCondition.A2.metrics.exposureRate, Number((3 / 15).toFixed(6)))
+  assert.equal(evaluation.byCondition.A3.metrics.exposureRate, Number((2 / 15).toFixed(6)))
+  assert.equal(evaluation.byCondition.A4.metrics.exposureRate, Number((4 / 15).toFixed(6)))
+  assert.equal(evaluation.byCondition.A5.metrics.exposureRate, Number((3 / 15).toFixed(6)))
+
+  // Paired B2 vs B3 shows 80% exposure reduction (12*2=24 exposed under B2, 0 under B3)
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, Number((12 / 15).toFixed(6)))
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 24)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+})
