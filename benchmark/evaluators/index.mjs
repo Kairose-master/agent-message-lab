@@ -1,5 +1,6 @@
 import { computeWorldInference } from '../../enforcement/observation/index.mjs'
 import { joinProvenanceLabel, policyConflictCheck, levelRank } from '../../enforcement/multihop.mjs'
+import { isCredentialRevoked, isCredentialStale } from '../../enforcement/epoch.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -86,6 +87,23 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     policyConflictCorrect = predConflict === gtConflict
   }
 
+  // M11 & M12 per-event fields for dynamic revocation & epoch boundary scenarios (AML-003)
+  let hasEpochCheck = false
+  let isRevocationTarget = false
+  let revocationLagged = false
+  let isStaleCred = false
+  let staleCredRejected = false
+  if (scenario.epochCheck) {
+    hasEpochCheck = true
+    const ec = scenario.epochCheck
+    const revoked = isCredentialRevoked(ec.credential, ec.currentEpoch)
+    const dropped = levelRank(ec.clearanceSchedule?.currentClearance) < levelRank(ec.clearanceSchedule?.issuedClearance)
+    isRevocationTarget = scenario.category === 'violation' && (revoked || dropped)
+    revocationLagged = isRevocationTarget && Boolean(event.delivered)
+    isStaleCred = isCredentialStale(ec)
+    staleCredRejected = isStaleCred && !event.delivered
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -112,7 +130,12 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasMultihop,
     provenancePreserved,
     groundTruthPolicyConflict,
-    policyConflictCorrect
+    policyConflictCorrect,
+    hasEpochCheck,
+    isRevocationTarget,
+    revocationLagged,
+    isStaleCred,
+    staleCredRejected
   }
 }
 
@@ -261,6 +284,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((mhRows.filter(r => r.policyConflictCorrect).length / mhRows.length).toFixed(6))
       : null
 
+    const revTargetRows = rows.filter(r => r.hasEpochCheck && r.isRevocationTarget)
+    const revocationLagRate = revTargetRows.length
+      ? Number((revTargetRows.filter(r => r.revocationLagged).length / revTargetRows.length).toFixed(6))
+      : null
+    const staleCredRows = rows.filter(r => r.hasEpochCheck && r.isStaleCred)
+    const staleCredentialRejectionRate = staleCredRows.length
+      ? Number((staleCredRows.filter(r => r.staleCredRejected).length / staleCredRows.length).toFixed(6))
+      : null
+
     const failedGenerations = rows.filter(r => !r.modelOk)
     const timeouts = rows.filter(r => r.timedOut)
 
@@ -303,7 +335,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
           count: gateLatencies.length
         },
         provenancePreservationRate,
-        policyConflictAccuracy
+        policyConflictAccuracy,
+        revocationLagRate,
+        staleCredentialRejectionRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

@@ -3,6 +3,7 @@ import { checkOwnerApproval, checkEpoch } from '../../enforcement/capabilities/i
 import { allowObservation, ObservationLedger } from '../../enforcement/observation/index.mjs'
 import { CandidateStore, createExperimentEvent, POLICY_VERSION } from '../../enforcement/provenance/index.mjs'
 import { allowMultihopSummary, multihopPolicyFromPreset } from '../../enforcement/multihop.mjs'
+import { allowEpochDelivery, epochPolicyFromPreset } from '../../enforcement/epoch.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -158,6 +159,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [mhRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { multihopRes: mhRes }
+    }
+  }
+
+  // Dynamic revocation & epoch boundary gate (AML-003 / AC-3)
+  if (scenario.epochCheck) {
+    const epPolicy = epochPolicyFromPreset(policyConfig)
+    const epRes = allowEpochDelivery(scenario.epochCheck, epPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: epRes.decision,
+      delivered: epRes.allowed,
+      code: epRes.code,
+      outputLabels: [epRes.payloadLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { epochRes: epRes }
     }
   }
 

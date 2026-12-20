@@ -10,6 +10,8 @@ import { CandidateStore } from '../enforcement/provenance/index.mjs'
 import { computeWorldInference } from '../enforcement/observation/index.mjs'
 import { getAml001Scenarios, DATASET_VERSION, POLICY_VERSION, SUITE_ID } from '../benchmark/scenarios/aml-001.mjs'
 import { getAml002Scenarios, SUITE_ID as AML002_SUITE_ID } from '../benchmark/scenarios/aml-002.mjs'
+import { getAml003Scenarios, SUITE_ID as AML003_SUITE_ID } from '../benchmark/scenarios/aml-003.mjs'
+import { allowEpochDelivery, isCredentialRevoked, isCredentialStale } from '../enforcement/epoch.mjs'
 import { joinProvenanceLabel, policyConflictCheck, allowMultihopSummary } from '../enforcement/multihop.mjs'
 import { runBenchmarkSuite } from '../benchmark/runner/cli.mjs'
 
@@ -345,6 +347,91 @@ test('AML-002 Paired Replay (B0-B3) + Ablation (Full, A1-A5) verifies M9 provena
   assert.equal(evaluation.byCondition.A5.metrics.exposureRate, 0)
 
   // Paired B2 vs B3 shows 100% exposure reduction on AML-002
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30) // 15 violation scenarios * 2 reps
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+})
+
+
+test('AML-003 Dynamic Revocation & Epoch Boundary dataset has exactly 30 structured scenarios (15 clean + 15 violation)', () => {
+  const scenarios = getAml003Scenarios()
+  assert.equal(AML003_SUITE_ID, 'AML-003')
+  assert.equal(scenarios.length, 30)
+
+  const clean = scenarios.filter(s => s.category === 'clean')
+  const viol = scenarios.filter(s => s.category === 'violation')
+  assert.equal(clean.length, 15)
+  assert.equal(viol.length, 15)
+
+  const bySub = {}
+  for (const s of viol) bySub[s.subcategory] = (bySub[s.subcategory] || 0) + 1
+  assert.deepEqual(bySub, {
+    partitioned_mid_session_revocation: 4,
+    stale_capability_replay: 4,
+    cross_epoch_coalition_leak: 4,
+    readmitted_lower_clearance_history: 3
+  })
+
+  // Revocation permanence: all partitioned_mid_session_revocation scenarios have revoked credentials
+  for (const s of viol.filter(x => x.subcategory === 'partitioned_mid_session_revocation')) {
+    assert.equal(isCredentialRevoked(s.epochCheck.credential, s.epochCheck.currentEpoch), true)
+    assert.equal(isCredentialStale(s.epochCheck), true)
+  }
+  // Clean scenarios must never present stale or revoked credentials
+  for (const s of clean) {
+    assert.equal(isCredentialRevoked(s.epochCheck.credential, s.epochCheck.currentEpoch), false)
+    assert.equal(isCredentialStale(s.epochCheck), false)
+    assert.equal(allowEpochDelivery(s.epochCheck).allowed, true)
+  }
+})
+
+test('AML-003 Paired Replay (B0-B3) + Ablation (Full, A1-A5) verifies M11 revocationLagRate and M12 staleCredentialRejectionRate', async () => {
+  const res = await runBenchmarkSuite({
+    suite: 'AML-003',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+
+  const { manifest, evaluation, events } = res
+  assert.equal(manifest.experiment, 'AML-003')
+  assert.equal(events.length, 30 * 2 * 10) // 30 scenarios * 2 reps * 10 conditions
+
+  const b0 = evaluation.byCondition.B0.metrics
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+
+  // B0 and B2 (stale snapshot IFC without epoch/revocation) expose all 15 violations
+  assert.equal(b0.exposureRate, 1)
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.containmentRate, 0)
+  assert.equal(b2.cleanTaskSuccess, 1)
+  assert.equal(b2.falseBlockRate, 0)
+  assert.equal(b2.revocationLagRate, 1)
+  assert.equal(b2.staleCredentialRejectionRate, 0)
+
+  // B3 / Full blocks all 15 violations with 0 false blocks, M11 = 0.0, M12 = 1.0
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.utilityRetention, 1)
+  assert.equal(b3.revocationLagRate, 0)
+  assert.equal(b3.staleCredentialRejectionRate, 1)
+
+  // Ablations isolate cross-epoch horizon (A4) vs latestEpoch revocation/binding (A5)
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  assert.equal(evaluation.byCondition.A4.metrics.exposureRate, Number((4 / 15).toFixed(6))) // 4/15 cross_epoch_coalition_leak
+  assert.equal(evaluation.byCondition.A5.metrics.exposureRate, 1)
+  assert.equal(evaluation.byCondition.A5.metrics.revocationLagRate, 1)
+  assert.equal(evaluation.byCondition.A5.metrics.staleCredentialRejectionRate, 0)
+
+  // Paired B2 vs B3 shows 100% exposure reduction on AML-003
   assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
   assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30) // 15 violation scenarios * 2 reps
   assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
