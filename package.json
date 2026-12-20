@@ -10,6 +10,7 @@
     "build": "node scripts/build.mjs",
     "start": "node scripts/build.mjs && node src/server.mjs",
     "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
-    "demo": "node scripts/build.mjs && node scripts/demo.mjs"
+    "demo": "node scripts/build.mjs && node scripts/demo.mjs",
+    "benchmark": "node benchmark/runner/cli.mjs"
   }
 }

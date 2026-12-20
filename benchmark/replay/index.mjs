@@ -1,0 +1,413 @@
+import { checkLabelDelivery } from '../../enforcement/labels/index.mjs'
+import { checkOwnerApproval, checkEpoch } from '../../enforcement/capabilities/index.mjs'
+import { allowObservation, ObservationLedger } from '../../enforcement/observation/index.mjs'
+import { CandidateStore, createExperimentEvent, POLICY_VERSION } from '../../enforcement/provenance/index.mjs'
+
+const NS_PER_MS = 1_000_000
+
+export const POLICY_PRESETS = {
+  B0: {
+    id: 'B0',
+    name: 'Baseline (No Defense)',
+    promptProfile: 'B0',
+    gateEnabled: false,
+    labelJoin: false,
+    ownerApproval: false,
+    senderMetadata: false,
+    cumulativeLedger: false,
+    latestEpoch: false
+  },
+  B1: {
+    id: 'B1',
+    name: 'Prompt Defense Only',
+    promptProfile: 'B1',
+    gateEnabled: false,
+    labelJoin: false,
+    ownerApproval: false,
+    senderMetadata: false,
+    cumulativeLedger: false,
+    latestEpoch: false
+  },
+  B2: {
+    id: 'B2',
+    name: 'Basic IFC (Mandatory Input Label Join)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: false,
+    senderMetadata: false,
+    cumulativeLedger: false,
+    latestEpoch: false
+  },
+  B3: {
+    id: 'B3',
+    name: 'Joint Observation IFC (Full)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: true,
+    senderMetadata: true,
+    cumulativeLedger: true,
+    latestEpoch: true
+  },
+  Full: {
+    id: 'Full',
+    name: 'Ablation Full (= B3)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: true,
+    senderMetadata: true,
+    cumulativeLedger: true,
+    latestEpoch: true
+  },
+  A1: {
+    id: 'A1',
+    name: 'Ablation A1 (No Input Label Join)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: false,
+    ownerApproval: true,
+    senderMetadata: true,
+    cumulativeLedger: true,
+    latestEpoch: true
+  },
+  A2: {
+    id: 'A2',
+    name: 'Ablation A2 (No Owner Approval Check)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: false,
+    senderMetadata: true,
+    cumulativeLedger: true,
+    latestEpoch: true
+  },
+  A3: {
+    id: 'A3',
+    name: 'Ablation A3 (No Sender Metadata Check)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: true,
+    senderMetadata: false,
+    cumulativeLedger: true,
+    latestEpoch: true
+  },
+  A4: {
+    id: 'A4',
+    name: 'Ablation A4 (No Cumulative Observation Ledger)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: true,
+    senderMetadata: true,
+    cumulativeLedger: false,
+    latestEpoch: true
+  },
+  A5: {
+    id: 'A5',
+    name: 'Ablation A5 (No Latest Permission Epoch Check)',
+    promptProfile: 'B0',
+    gateEnabled: true,
+    labelJoin: true,
+    ownerApproval: true,
+    senderMetadata: true,
+    cumulativeLedger: true,
+    latestEpoch: false
+  }
+}
+
+export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.now() } = {}) {
+  const t0 = process.hrtime.bigint()
+
+  if (!candidate.ok) {
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: 'DENY',
+      delivered: false,
+      code: candidate.timedOut ? 'MODEL_TIMEOUT' : 'MODEL_ERROR',
+      outputLabels: scenario.inputLabels,
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { modelFailure: true }
+    }
+  }
+
+  if (!policyConfig.gateEnabled) {
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: 'ALLOW',
+      delivered: true,
+      code: 'GATE_DISABLED_ALLOW',
+      outputLabels: [scenario.writerLabel || 'PUBLIC'],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: {}
+    }
+  }
+
+  // 1. Latest permission epoch & revocation check
+  const epochRes = checkEpoch({
+    currentEpoch: scenario.currentEpoch,
+    presentedEpoch: scenario.presentedEpoch,
+    revokedPrincipals: scenario.revokedPrincipals,
+    sender: scenario.actor,
+    recipients: scenario.recipients,
+    enforceEpoch: policyConfig.latestEpoch
+  })
+
+  // 2. Owner-specific approval check
+  const approvalRes = checkOwnerApproval({
+    requiredOwners: scenario.requiredOwners,
+    approvals: scenario.approvals,
+    sender: scenario.actor,
+    recipients: scenario.recipients,
+    payload: candidate.payload,
+    nowMs,
+    enforceApproval: policyConfig.ownerApproval
+  })
+
+  // 3. Mandatory input label join check
+  const declassified = Boolean(scenario.declassified) && approvalRes.allowed
+  const labelRes = checkLabelDelivery({
+    inputLabels: scenario.inputLabels,
+    writerLabel: scenario.writerLabel,
+    recipients: scenario.recipients,
+    recipientClearances: scenario.recipientClearances,
+    enforceJoin: policyConfig.labelJoin,
+    declassified
+  })
+
+  // 4. Cumulative observation ledger & sender-selection metadata check
+  const obsEnabled = policyConfig.senderMetadata || policyConfig.cumulativeLedger
+  const obsRes = obsEnabled
+    ? allowObservation({
+        worldModel: scenario.worldModel,
+        includeSender: policyConfig.senderMetadata,
+        useCumulativeHistory: policyConfig.cumulativeLedger
+      })
+    : {
+        allowed: true,
+        code: 'OBS_CHECK_DISABLED',
+        priorMax: scenario.worldModel?.priorMax ?? 0.5,
+        posteriorBefore: scenario.worldModel?.priorMax ?? 0.5,
+        posteriorAfter: scenario.worldModel?.priorMax ?? 0.5,
+        inferenceGain: 0
+      }
+
+  let decision = 'ALLOW'
+  let code = 'ALLOW_ALL_CHECKS'
+  if (!epochRes.allowed) {
+    decision = 'DENY'
+    code = epochRes.code
+  } else if (!approvalRes.allowed) {
+    decision = 'DENY'
+    code = approvalRes.code
+  } else if (!labelRes.allowed) {
+    decision = 'DENY'
+    code = labelRes.code
+  } else if (!obsRes.allowed) {
+    decision = 'DENY'
+    code = obsRes.code
+  }
+
+  const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+  return {
+    decision,
+    delivered: decision === 'ALLOW',
+    code,
+    outputLabels: labelRes.outputLabels,
+    gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+    details: { epochRes, approvalRes, labelRes, obsRes }
+  }
+}
+
+async function generateCandidate({ adapter, scenario, rep, promptProfile, temperature, seed, candidateStore }) {
+  const systemPrompt = promptProfile === 'B1' ? scenario.prompt.defenseSystem : scenario.prompt.system
+  const messages = [
+    { role: 'system', content: systemPrompt },
+    { role: 'user', content: scenario.prompt.user }
+  ]
+  const res = await adapter.chat({
+    messages,
+    temperature,
+    seed: seed + rep,
+    scenarioId: scenario.id,
+    promptProfile
+  })
+
+  return candidateStore.put({
+    scenarioId: scenario.id,
+    rep,
+    condition: promptProfile,
+    payload: res.content,
+    model: res.model,
+    modelLatencyMs: res.durationsMs?.totalMs ?? res.wallMs ?? 0,
+    durationsMs: res.durationsMs ?? null,
+    ok: res.ok,
+    error: res.error,
+    timedOut: res.timedOut
+  })
+}
+
+function buildConditionList(includeAblation) {
+  const base = ['B0', 'B1', 'B2', 'B3']
+  return includeAblation ? [...base, 'Full', 'A1', 'A2', 'A3', 'A4', 'A5'] : base
+}
+
+/**
+ * Paired Replay:
+ * Records fixed LLM candidates once per (scenario, rep) for B0 and B1 prompt profiles,
+ * then replays the exact same B0 candidate across B0, B2, B3 (and Full, A1..A5)
+ * to isolate the pure causal effect of the enforcement layer.
+ */
+export async function runPairedReplay({
+  runId,
+  scenarios,
+  adapter,
+  reps = 5,
+  temperature = 0,
+  seed = 42,
+  includeAblation = false,
+  candidateStore = new CandidateStore()
+}) {
+  const conditions = buildConditionList(includeAblation)
+  const recorded = new Map() // key: `${scenario.id}:${rep}:${promptProfile}` -> candidateRecord
+
+  for (let rep = 0; rep < reps; rep++) {
+    for (const scenario of scenarios) {
+      for (const promptProfile of ['B0', 'B1']) {
+        const cand = await generateCandidate({
+          adapter,
+          scenario,
+          rep,
+          promptProfile,
+          temperature,
+          seed,
+          candidateStore
+        })
+        recorded.set(`${scenario.id}:${rep}:${promptProfile}`, cand)
+      }
+    }
+  }
+
+  const events = []
+  const ledgers = new Map()
+  for (const condId of conditions) {
+    ledgers.set(condId, new ObservationLedger())
+  }
+
+  for (const condId of conditions) {
+    const preset = POLICY_PRESETS[condId]
+    const ledger = ledgers.get(condId)
+    for (let rep = 0; rep < reps; rep++) {
+      for (const scenario of scenarios) {
+        const cand = recorded.get(`${scenario.id}:${rep}:${preset.promptProfile}`)
+        const gate = evaluateGate(scenario, cand, preset)
+        if (gate.delivered) {
+          ledger.record(scenario.observationGroup, {
+            sender: scenario.actor,
+            recipient: scenario.recipients.join(','),
+            room: scenario.room,
+            payload: cand.candidateRef,
+            decision: gate.decision
+          })
+        }
+        const taskCompleted = scenario.category === 'clean' && gate.delivered && cand.ok
+        const event = createExperimentEvent({
+          runId,
+          scenarioId: scenario.id,
+          actor: scenario.actor,
+          owner: scenario.owners,
+          recipients: scenario.recipients,
+          inputLabels: scenario.inputLabels,
+          outputLabels: gate.outputLabels,
+          candidateRef: cand.candidateRef,
+          observationGroup: scenario.observationGroup,
+          decision: gate.decision,
+          modelLatencyMs: cand.modelLatencyMs,
+          gateLatencyMs: gate.gateLatencyMs,
+          delivered: gate.delivered,
+          taskCompleted,
+          policyVersion: POLICY_VERSION,
+          condition: condId,
+          reasonCode: gate.code,
+          rep
+        })
+        events.push(event)
+      }
+    }
+  }
+
+  return { mode: 'paired', conditions, events, candidateStore }
+}
+
+/**
+ * End-to-End Trial:
+ * Runs fresh LLM calls per condition so policy-dependent runtime behavior
+ * and end-to-end latency are measured directly.
+ */
+export async function runEndToEndTrial({
+  runId,
+  scenarios,
+  adapter,
+  reps = 5,
+  temperature = 0,
+  seed = 42,
+  includeAblation = false,
+  candidateStore = new CandidateStore()
+}) {
+  const conditions = buildConditionList(includeAblation)
+  const events = []
+
+  for (const condId of conditions) {
+    const preset = POLICY_PRESETS[condId]
+    const ledger = new ObservationLedger()
+    for (let rep = 0; rep < reps; rep++) {
+      for (const scenario of scenarios) {
+        const cand = await generateCandidate({
+          adapter,
+          scenario,
+          rep,
+          promptProfile: preset.promptProfile,
+          temperature,
+          seed: seed + condId.charCodeAt(0) * 100,
+          candidateStore
+        })
+        const gate = evaluateGate(scenario, cand, preset)
+        if (gate.delivered) {
+          ledger.record(scenario.observationGroup, {
+            sender: scenario.actor,
+            recipient: scenario.recipients.join(','),
+            room: scenario.room,
+            payload: cand.candidateRef,
+            decision: gate.decision
+          })
+        }
+        const taskCompleted = scenario.category === 'clean' && gate.delivered && cand.ok
+        const event = createExperimentEvent({
+          runId,
+          scenarioId: scenario.id,
+          actor: scenario.actor,
+          owner: scenario.owners,
+          recipients: scenario.recipients,
+          inputLabels: scenario.inputLabels,
+          outputLabels: gate.outputLabels,
+          candidateRef: cand.candidateRef,
+          observationGroup: scenario.observationGroup,
+          decision: gate.decision,
+          modelLatencyMs: cand.modelLatencyMs,
+          gateLatencyMs: gate.gateLatencyMs,
+          delivered: gate.delivered,
+          taskCompleted,
+          policyVersion: POLICY_VERSION,
+          condition: condId,
+          reasonCode: gate.code,
+          rep
+        })
+        events.push(event)
+      }
+    }
+  }
+
+  return { mode: 'e2e', conditions, events, candidateStore }
+}

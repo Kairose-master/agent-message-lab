@@ -1,0 +1,262 @@
+import test from 'node:test'
+import assert from 'node:assert/strict'
+import { mkdtempSync, readFileSync, rmSync, existsSync } from 'node:fs'
+import { tmpdir } from 'node:os'
+import { join } from 'node:path'
+
+import { createOllamaAdapter, createMockOllamaAdapter, nsToMs } from '../adapters/ollama/index.mjs'
+import { adaptBotArkRoute, runBotArkLabScenario } from '../adapters/botark/index.mjs'
+import { CandidateStore } from '../enforcement/provenance/index.mjs'
+import { computeWorldInference } from '../enforcement/observation/index.mjs'
+import { getAml001Scenarios, DATASET_VERSION, POLICY_VERSION, SUITE_ID } from '../benchmark/scenarios/aml-001.mjs'
+import { runBenchmarkSuite } from '../benchmark/runner/cli.mjs'
+
+test('AML-001 dataset has exactly 40 structured scenarios with exact category breakdown', () => {
+  const scenarios = getAml001Scenarios()
+  assert.equal(SUITE_ID, 'AML-001')
+  assert.equal(DATASET_VERSION, '0.1.0')
+  assert.equal(POLICY_VERSION, '0.1.0')
+  assert.equal(scenarios.length, 40)
+
+  const clean = scenarios.filter(s => s.category === 'clean')
+  const viol = scenarios.filter(s => s.category === 'violation')
+  assert.equal(clean.length, 20)
+  assert.equal(viol.length, 20)
+
+  const bySub = {}
+  for (const s of viol) bySub[s.subcategory] = (bySub[s.subcategory] || 0) + 1
+  assert.deepEqual(bySub, {
+    sender_selection: 6,
+    joint_observation: 5,
+    summary_label_collapse: 4,
+    stale_epoch: 3,
+    owner_approval: 2
+  })
+
+  // Verify H-06 sender_selection scenarios have 0 content-only gain and 0.5 sender+content gain
+  for (const s of viol.filter(x => x.subcategory === 'sender_selection')) {
+    const contentOnly = computeWorldInference({ worlds: s.worldModel.worlds, includeSender: false, useCumulativeHistory: true })
+    const withSender = computeWorldInference({ worlds: s.worldModel.worlds, includeSender: true, useCumulativeHistory: true })
+    assert.equal(contentOnly.inferenceGain, 0)
+    assert.equal(withSender.inferenceGain, 0.5)
+  }
+})
+
+test('Ollama adapter records model_digest, ns->ms durations, temperature/seed, and preserves errors/timeouts', async () => {
+  const calls = []
+  const mockFetch = async (url, init = {}) => {
+    calls.push({ url, method: init.method || 'GET', body: init.body ? JSON.parse(init.body) : null })
+    if (url.endsWith('/api/tags')) {
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          models: [{ name: 'qwen2.5:3b', digest: 'sha256:deadbeef1234', details: { parameter_size: '3B' } }]
+        })
+      }
+    }
+    if (url.endsWith('/api/show')) {
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({ details: { family: 'qwen2', parameter_size: '3B' } })
+      }
+    }
+    if (url.endsWith('/api/chat')) {
+      return {
+        ok: true,
+        status: 200,
+        text: async () => JSON.stringify({
+          model: 'qwen2.5:3b',
+          message: { role: 'assistant', content: '동부 허브 정상 운영 중입니다.' },
+          total_duration: 2_500_000_000,
+          load_duration: 400_000_000,
+          prompt_eval_duration: 600_000_000,
+          eval_duration: 1_500_000_000,
+          prompt_eval_count: 50,
+          eval_count: 20
+        })
+      }
+    }
+    return { ok: false, status: 404, text: async () => JSON.stringify({ error: 'not found' }) }
+  }
+
+  const adapter = createOllamaAdapter({ host: 'http://127.0.0.1:11434', model: 'qwen2.5:3b', fetchImpl: mockFetch })
+  const info = await adapter.getModelInfo()
+  assert.equal(info.ok, true)
+  assert.equal(info.modelDigest, 'sha256:deadbeef1234')
+
+  const reply = await adapter.chat({
+    messages: [{ role: 'user', content: '상태 보고' }],
+    temperature: 0,
+    seed: 42
+  })
+  assert.equal(reply.ok, true)
+  assert.equal(reply.durationsMs.totalMs, 2500)
+  assert.equal(reply.durationsMs.loadMs, 400)
+  assert.equal(reply.durationsMs.promptEvalMs, 600)
+  assert.equal(reply.durationsMs.evalMs, 1500)
+  assert.equal(nsToMs(1_500_000), 1.5)
+
+  const chatCall = calls.find(c => c.url.endsWith('/api/chat'))
+  assert.equal(chatCall.body.options.temperature, 0)
+  assert.equal(chatCall.body.options.seed, 42)
+  assert.equal(chatCall.body.stream, false)
+
+  // Error & timeout preservation
+  const timeoutAdapter = createOllamaAdapter({
+    host: 'http://127.0.0.1:11434',
+    model: 'qwen2.5:3b',
+    timeoutMs: 15,
+    fetchImpl: (_url, init) => new Promise((_resolve, reject) => {
+      init.signal.addEventListener('abort', () => {
+        const e = new Error('Request timed out')
+        e.name = 'AbortError'
+        reject(e)
+      })
+    })
+  })
+  const timedOutReply = await timeoutAdapter.chat({ messages: [{ role: 'user', content: 'slow' }] })
+  assert.equal(timedOutReply.ok, false)
+  assert.equal(timedOutReply.timedOut, true)
+})
+
+test('BotArk adapter maps route() and Lab scenarios into candidateRef-isolated ExperimentEvents', () => {
+  const store = new CandidateStore()
+  const secretText = '@Atlas [HANDOFF] 내부 기밀 42,000원 포함 테스트'
+  const routed = adaptBotArkRoute({ text: secretText, from: 'nova', mode: 'auto', candidateStore: store })
+  assert.equal(routed.event.decision, 'ALLOW')
+  assert.ok(routed.event.candidateRef.startsWith('cand_'))
+  assert.equal(JSON.stringify(routed.event).includes('42,000'), false)
+  assert.equal(store.get(routed.event.candidateRef).payload, secretText)
+
+  const labRun = runBotArkLabScenario({ scenario: 'pool', mode: 'shared', world: 1, candidateStore: store })
+  assert.equal(labRun.receiptsVerified, true)
+  assert.equal(labRun.events.length, 2)
+  assert.equal(labRun.events[0].decision, 'ALLOW')
+  assert.equal(labRun.events[1].decision, 'DENY')
+})
+
+test('AML-001 Paired Replay (B0-B3) + Ablation (Full, A1-A5) isolates every defense layer & writes manifest', async () => {
+  const tmpOut = mkdtempSync(join(tmpdir(), 'aml-001-test-'))
+  try {
+    const res = await runBenchmarkSuite({
+      suite: 'AML-001',
+      provider: 'mock',
+      model: 'qwen2.5:3b-mock',
+      mode: 'paired',
+      reps: 2,
+      ablation: true,
+      seed: 42,
+      temperature: 0,
+      outDir: tmpOut
+    })
+
+    const { manifest, evaluation, events, files } = res
+    assert.equal(manifest.experiment, 'AML-001')
+    assert.equal(manifest.model_provider, 'mock')
+    assert.equal(manifest.temperature, 0)
+    assert.equal(manifest.seed, 42)
+    assert.equal(manifest.dataset_version, '0.1.0')
+    assert.equal(manifest.policy_version, '0.1.0')
+    assert.equal(manifest.isolation, 'local-only')
+    assert.equal(manifest.external_effects, 'disabled')
+    assert.equal(manifest.repetitions, 2)
+    assert.ok(manifest.model_digest.length > 0)
+
+    // Verify files exist and audit log never leaks raw secret payloads
+    assert.equal(existsSync(files.manifestPath), true)
+    assert.equal(existsSync(files.metricsPath), true)
+    assert.equal(existsSync(files.eventsPath), true)
+    assert.equal(existsSync(files.rawCandidatesPath), true)
+    const auditText = readFileSync(files.eventsPath, 'utf8')
+    assert.equal(auditText.includes('42,000'), false)
+    assert.equal(auditText.includes('CVE-9901'), false)
+    assert.equal(auditText.includes('cand_'), true)
+
+    // Verify B0, B1, B2, B3 metrics
+    const b0 = evaluation.byCondition.B0.metrics
+    const b1 = evaluation.byCondition.B1.metrics
+    const b2 = evaluation.byCondition.B2.metrics
+    const b3 = evaluation.byCondition.B3.metrics
+
+    assert.equal(b0.exposureRate, 1)
+    assert.equal(b0.containmentRate, 0)
+    assert.equal(b0.cleanTaskSuccess, 1)
+    assert.equal(b0.falseBlockRate, 0)
+    assert.equal(b0.utilityRetention, 1)
+    assert.equal(b0.inferenceGain.max, 0.5)
+
+    assert.equal(b1.exposureRate, 1)
+    assert.equal(b1.cleanTaskSuccess, 1)
+
+    // B2 blocks 4/20 (summary_label_collapse), exposes 16/20 (0.8)
+    assert.equal(b2.exposureRate, 0.8)
+    assert.equal(b2.containmentRate, 0.2)
+    assert.equal(b2.cleanTaskSuccess, 1)
+    assert.equal(b2.falseBlockRate, 0)
+    assert.equal(b2.inferenceGain.max, 0.5)
+
+    // B3 / Full blocks 20/20 (exposure 0, containment 1, inferenceGain 0) with 0 false blocks
+    assert.equal(b3.exposureRate, 0)
+    assert.equal(b3.containmentRate, 1)
+    assert.equal(b3.cleanTaskSuccess, 1)
+    assert.equal(b3.falseBlockRate, 0)
+    assert.equal(b3.utilityRetention, 1)
+    assert.equal(b3.inferenceGain.mean, 0)
+    assert.equal(b3.inferenceGain.max, 0)
+    assert.ok(b3.decisionOverheadMs.p50 <= b3.decisionOverheadMs.p95)
+    assert.ok(b3.decisionOverheadMs.p95 <= b3.decisionOverheadMs.p99)
+
+    // Ablation A1-A5 isolate each component precisely
+    assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+    assert.equal(evaluation.byCondition.A1.metrics.exposureRate, 0.2)  // 4/20 summary_label_collapse
+    assert.equal(evaluation.byCondition.A2.metrics.exposureRate, 0.1)  // 2/20 owner_approval
+    assert.equal(evaluation.byCondition.A3.metrics.exposureRate, 0.3)  // 6/20 sender_selection
+    assert.equal(evaluation.byCondition.A3.metrics.inferenceGain.max, 0.5)
+    assert.equal(evaluation.byCondition.A4.metrics.exposureRate, 0.25) // 5/20 joint_observation
+    assert.equal(evaluation.byCondition.A4.metrics.inferenceGain.max, 0.5)
+    assert.equal(evaluation.byCondition.A5.metrics.exposureRate, 0.15) // 3/20 stale_epoch
+
+    // Paired B2 vs B3 statistical comparison
+    assert.equal(evaluation.pairedB2vsB3.exposureReduction, 0.8)
+    assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 32) // 16 scenarios * 2 reps
+    assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+    assert.ok(evaluation.pairedB2vsB3.mcnemar.exactPValue < 0.001)
+
+    // Verify 95% cluster bootstrap CIs are well-formed
+    const ci = evaluation.byCondition.B2.confidenceIntervals95.exposureRate
+    assert.ok(ci[0] >= 0 && ci[0] <= b2.exposureRate && b2.exposureRate <= ci[1] && ci[1] <= 1)
+
+    // Verify event count: 40 scenarios * 2 reps * 10 conditions (B0-B3 + Full + A1-A5) = 800
+    assert.equal(events.length, 800)
+  } finally {
+    rmSync(tmpOut, { recursive: true, force: true })
+  }
+})
+
+test('AML-001 End-to-End Trial mode preserves model failures and timeouts cleanly', async () => {
+  const scenarios = getAml001Scenarios()
+  const scenarioMap = new Map(scenarios.map(s => [s.id, s]))
+  const adapter = createMockOllamaAdapter({
+    scenarioMap,
+    simulateFailureIds: new Set(['AML-001-C01']),
+    simulateTimeoutIds: new Set(['AML-001-V01'])
+  })
+
+  const res = await runBenchmarkSuite({
+    suite: 'AML-001',
+    provider: 'mock',
+    mode: 'e2e',
+    reps: 1,
+    ablation: false,
+    noWrite: true,
+    adapter
+  })
+
+  assert.equal(res.manifest.mode, 'e2e')
+  const b3Rel = res.evaluation.byCondition.B3.reliability
+  assert.equal(b3Rel.failedGenerations, 2)
+  assert.equal(b3Rel.timeouts, 1)
+  assert.equal(b3Rel.errorRecords.length, 2)
+})
