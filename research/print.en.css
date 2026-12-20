@@ -1,0 +1,25 @@
+/* ---- English edition overrides (applied only when building novelty.en.md) ---- */
+body{font-family:'Source Serif Pro','Liberation Serif','DejaVu Serif';font-size:10.6pt;line-height:1.62;letter-spacing:0;
+     word-break:normal;overflow-wrap:break-word;hyphens:auto;-weasy-hyphens:auto;hyphenate-limit-chars:6 3 3}
+h1,h2,th,td,blockquote,.refs,h1+p{font-family:'Liberation Sans','Noto Sans','DejaVu Sans'}
+.front h1+p{font-family:'Liberation Sans','Noto Sans','DejaVu Sans'}
+h1{letter-spacing:-.3pt;line-height:1.25}
+h2{letter-spacing:0}
+table{letter-spacing:0;font-size:9.3pt;line-height:1.42}
+th,td{word-break:normal;hyphens:manual;overflow-wrap:break-word}
+td{hyphens:auto}
+code,pre{font-family:'DejaVu Sans Mono','Liberation Mono'}
+pre{font-size:9.3pt;line-height:1.6}
+.refs p{font-size:9.9pt;line-height:1.5;hyphens:manual}
+p,li{text-align:justify}
+/* tables: no hyphenation inside narrow cells */
+th,td{hyphens:manual;-weasy-hyphens:manual}
+/* keep each section on one page, as in the Korean edition */
+p{margin:0 0 2.6mm}
+h2{margin:4.6mm 0 2.2mm}
+table{margin:2.6mm 0 3.2mm}
+th,td{padding:1.8mm 2.2mm}
+blockquote,pre{margin:3.2mm 0}
+.front h2{margin-top:3.6mm}
+body{font-size:10.4pt;line-height:1.56}
+blockquote{padding:2.6mm 4mm}

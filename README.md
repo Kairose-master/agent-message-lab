@@ -2,7 +2,7 @@
 
 BotArk 대화방의 메시지 인계와 피어 권한을 이용해, 따로 허용한 정보가 수신함에서 만나면 어떤 사실이 드러나는지 실험한다. 계정, API 키, 외부 LLM, 외부 전송 없이 실행한다.
 
-[바로 열 수 있는 HTML](standalone/Agent-Message-Lab.html) · [학술적 최초성 검토 PDF](research/agent-message-lab-novelty.pdf) · [검토 원고](research/novelty.ko.md) · [기존 42쪽 논문과 소스](https://github.com/Kairose-master/agent-ifc-boundaries/tree/493dce31c14fed94bbc4635a56e5108d44ebc8de) · [연구 위키](https://kairose-master.github.io/agent-messaging-architecture/en/)
+[바로 열 수 있는 HTML](standalone/Agent-Message-Lab.html) · 학술적 최초성 검토: [한국어판 PDF](research/agent-message-lab-novelty.pdf) · [한국어 원고](research/novelty.ko.md) · [English edition PDF](research/agent-message-lab-novelty.en.pdf) · [English manuscript](research/novelty.en.md) · [기존 42쪽 논문과 소스](https://github.com/Kairose-master/agent-ifc-boundaries/tree/493dce31c14fed94bbc4635a56e5108d44ebc8de) · [연구 위키](https://kairose-master.github.io/agent-messaging-architecture/en/)
 
 ![공동 관찰 모드의 두 통지와 전송 전후 추론 확률](docs/lab.png)
 
@@ -27,7 +27,7 @@ node research/reproduce.mjs
 node research/selection.mjs
 ```
 
-Node의 내장 TypeScript 변환은 실험 기능 경고를 표시할 수 있다. 브라우저 회귀 테스트는 별도로 Python Playwright와 Chromium을 설치한 환경에서 빌드 후 `python3 tests/browser_smoke.py`로 실행한다. 다른 Chromium 경로는 환경 변수 `CHROMIUM`으로 지정할 수 있다. PDF 재생성에는 Pandoc, WeasyPrint, Noto CJK와 `python3 scripts/paper.py`를 쓴다.
+Node의 내장 TypeScript 변환은 실험 기능 경고를 표시할 수 있다. 브라우저 회귀 테스트는 별도로 Python Playwright와 Chromium을 설치한 환경에서 빌드 후 `python3 tests/browser_smoke.py`로 실행한다. 다른 Chromium 경로는 환경 변수 `CHROMIUM`으로 지정할 수 있다. PDF 재생성에는 Pandoc, WeasyPrint, Noto CJK와 `python3 scripts/paper.py`를 쓴다. 기본값은 한국어판이며, `python3 scripts/paper.py en`은 영문판만, `python3 scripts/paper.py all`은 두 판을 각각 따로 만든다. 영문판 전용 스타일은 [research/print.en.css](research/print.en.css)에 있다.
 
 ## 여섯 시나리오와 17가지 설정
 
