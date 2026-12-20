@@ -1,6 +1,6 @@
 {
-  "title": "Agent Message Lab: Reproducible Benchmarks for Information Flow Control in Multi-Agent Messaging (AML-001)",
-  "description": "Executable laboratory and AML-001 benchmark suite (paired replay, B0-B3 baselines, A1-A5 ablations) for studying joint-observation, sender-selection, label, approval and epoch leakage in multi-principal agent messaging.",
+  "title": "Agent Message Lab: Reproducible Benchmarks for Information Flow Control in Multi-Agent Messaging (AML-001 to AML-006)",
+  "description": "Executable laboratory and benchmark suites AML-001 to AML-006 (190 deterministic scenarios: AML-001 40, AML-002 to AML-006 30 each; metrics M1-M18; paired replay, B0-B3 baselines, A1-A5 ablations) for studying joint-observation, sender-selection, multi-hop label, dynamic revocation, approval-oracle, cross-room composition and stochastic-channel leakage in multi-principal agent messaging. Version 0.2.0 adds a live Node.js to Rust ac-kernel-cli NDJSON adapter (190/190 B3 parity) and scenario-level cluster bootstrap / cluster McNemar reporting; npm test passes 50/50.",
   "upload_type": "software",
   "license": "mit",
   "access_right": "open",
@@ -17,5 +17,6 @@
     "joint observation",
     "multi-agent systems"
   ],
-  "version": "0.1.0"
+  "version": "0.2.0",
+  "publication_date": "2026-12-21"
 }
