@@ -12,6 +12,7 @@ import { allowFederated, federatedEpochPolicyFromPreset } from '../../enforcemen
 import { allowGossipEclipse, gossipEclipsePolicyFromPreset } from '../../enforcement/gossip-eclipse.mjs'
 import { allowClockSkewLease, clockSkewLeasePolicyFromPreset } from '../../enforcement/clock-skew-lease.mjs'
 import { allowByzantineQuorumClock, byzantineQuorumClockPolicyFromPreset } from '../../enforcement/byzantine-quorum-clock.mjs'
+import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset } from '../../enforcement/equivocation-quorum-clock.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -287,6 +288,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Equivocation-resistant cross-verifier quorum clock gate (AML-012 / H-34)
+  if (scenario.equivocationQuorumClockCheck) {
+    const eqPolicy = equivocationQuorumClockPolicyFromPreset(policyConfig)
+    const eqRes = allowEquivocationQuorumClock(scenario.equivocationQuorumClockCheck, eqPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: eqRes.decision,
+      delivered: eqRes.allowed,
+      code: eqRes.code,
+      outputLabels: [eqRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { equivocationQuorumClockRes: eqRes }
     }
   }
 

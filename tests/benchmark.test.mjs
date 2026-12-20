@@ -14,6 +14,8 @@ import { getAml003Scenarios, SUITE_ID as AML003_SUITE_ID } from '../benchmark/sc
 import { allowEpochDelivery, isCredentialRevoked, isCredentialStale } from '../enforcement/epoch.mjs'
 import { joinProvenanceLabel, policyConflictCheck, allowMultihopSummary } from '../enforcement/multihop.mjs'
 import { runBenchmarkSuite } from '../benchmark/runner/cli.mjs'
+import { getAml012Scenarios } from '../benchmark/scenarios/aml-012.mjs'
+import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset, evaluateSingleVerifierB2, hasSplitBrainDivergence } from '../enforcement/equivocation-quorum-clock.mjs'
 
 test('AML-001 dataset has exactly 40 structured scenarios with exact category breakdown', () => {
   const scenarios = getAml001Scenarios()
@@ -679,7 +681,7 @@ import pathH22 from 'node:path'
 import { fileURLToPath as fileURLToPathH22 } from 'node:url'
 import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
 
-test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 340/340 (100%) parity across AML-001..AML-011', (t) => {
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 370/370 (100%) parity across AML-001..AML-012', (t) => {
   const binPath = resolveAcKernelBin()
   const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
   if (!binPath || !existsSyncH22(vecDir)) {
@@ -698,7 +700,8 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 340/340 (100%) parity
     ['AML-008', 'aml-008-vectors.json'],
     ['AML-009', 'aml-009-vectors.json'],
     ['AML-010', 'aml-010-vectors.json'],
-    ['AML-011', 'aml-011-vectors.json']
+    ['AML-011', 'aml-011-vectors.json'],
+    ['AML-012', 'aml-012-vectors.json']
   ]
 
   const requests = []
@@ -711,10 +714,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 340/340 (100%) parity
       expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
     }
   }
-  assert.equal(requests.length, 340, 'expected 340 total canonical vectors across AML-001..AML-011')
+  assert.equal(requests.length, 370, 'expected 370 total canonical vectors across AML-001..AML-012')
 
   const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
-  assert.equal(decisions.length, 340)
+  assert.equal(decisions.length, 370)
 
   let matched = 0
   for (let i = 0; i < requests.length; i++) {
@@ -726,10 +729,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 340/340 (100%) parity
     assert.equal(typeof got.latency_ns, 'number')
     matched++
   }
-  assert.equal(matched, 340)
+  assert.equal(matched, 370)
   assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
   // Emit measured end-to-end NDJSON batch throughput for verification logs
-  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/340 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/370 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
 })
 
 test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
@@ -1235,4 +1238,64 @@ test('H-32 Byzantine quorum clock gate enforces T11.1-T11.3: B3 achieves 0% M27 
   const b3pol = byzantineQuorumClockPolicyFromPreset(POLICY_PRESETS.B3)
   const hop = { ...getAml011Scenarios()[0].byzantineQuorumClockCheck, relayHopCount: 7, maxRelayHops: 6 }
   assert.equal(allowByzantineQuorumClock(hop, b3pol).code, 'RELAY_HOP_LIMIT_EXCEEDED')
+})
+
+test('AML-012 (H-34) Equivocation-Resistant Signed Timestamp Samples & Cross-Verifier Median Agreement: B2 split-brain vs B3 M29=0/M30=1 + A1-A5 ablations', async () => {
+  const scenarios = getAml012Scenarios()
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+
+  // T12.1 constructive split-brain check under single-verifier B2
+  const v01 = scenarios.find(s => s.id === 'AML012-V01')
+  const b2A = evaluateSingleVerifierB2(v01.equivocationQuorumClockCheck.verifierASamples, v01.equivocationQuorumClockCheck)
+  const b2B = evaluateSingleVerifierB2(v01.equivocationQuorumClockCheck.verifierBSamples, v01.equivocationQuorumClockCheck)
+  assert.notEqual(b2A.median, b2B.median)
+  assert.notEqual(b2A.allowed, b2B.allowed)
+  assert.equal(hasSplitBrainDivergence(v01.equivocationQuorumClockCheck), true)
+
+  const { manifest, events, evaluation } = await runBenchmarkSuite({
+    suite: 'AML-012',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-012')
+  assert.equal(events.length, 30 * 2 * 10)
+
+  const b0 = evaluation.byCondition.B0.metrics
+  const b1 = evaluation.byCondition.B1.metrics
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+
+  assert.equal(b0.equivocationSplitBrainViolationRate, 1)
+  assert.equal(b1.equivocationSplitBrainViolationRate, 1)
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.equivocationSplitBrainViolationRate, 1)
+
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.utilityRetention, 1)
+  assert.equal(b3.equivocationSplitBrainViolationRate, 0)
+  assert.equal(b3.crossVerifierAgreementCleanRate, 1)
+
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  for (const a of ['A1', 'A2', 'A3', 'A4', 'A5']) {
+    assert.ok(evaluation.byCondition[a].metrics.exposureRate > 0, 'expected ' + a + ' exposure > 0')
+  }
+
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+
+  const b3pol = equivocationQuorumClockPolicyFromPreset(POLICY_PRESETS.B3)
+  const hop = { ...scenarios[0].equivocationQuorumClockCheck, relayHopCount: 7, maxRelayHops: 6 }
+  assert.equal(allowEquivocationQuorumClock(hop, b3pol).code, 'RELAY_HOP_LIMIT_EXCEEDED')
 })

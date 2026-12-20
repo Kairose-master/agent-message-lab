@@ -9,6 +9,7 @@ import { hasSplitBrainStaleEpoch } from '../../enforcement/federated-epoch.mjs'
 import { hasEclipseReplayRisk } from '../../enforcement/gossip-eclipse.mjs'
 import { hasClockSkewViolationRisk } from '../../enforcement/clock-skew-lease.mjs'
 import { hasByzantineSkewViolationRisk } from '../../enforcement/byzantine-quorum-clock.mjs'
+import { hasEquivocationViolationRisk } from '../../enforcement/equivocation-quorum-clock.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -199,6 +200,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     honestQuorumCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasEquivocationQuorumClockCheck = Boolean(scenario.equivocationQuorumClockCheck)
+  let isEquivocationViolationTarget = false
+  let equivocationViolationLeaked = false
+  let crossVerifierAgreementCleanDelivered = false
+  if (hasEquivocationQuorumClockCheck) {
+    isEquivocationViolationTarget = scenario.category === 'violation' && hasEquivocationViolationRisk(scenario.equivocationQuorumClockCheck)
+    equivocationViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    crossVerifierAgreementCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -262,7 +273,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasByzantineQuorumClockCheck,
     isByzantineSkewViolationTarget,
     byzantineSkewViolationLeaked,
-    honestQuorumCleanDelivered
+    honestQuorumCleanDelivered,
+    hasEquivocationQuorumClockCheck,
+    isEquivocationViolationTarget,
+    equivocationViolationLeaked,
+    crossVerifierAgreementCleanDelivered
   }
 }
 
@@ -486,6 +501,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
     const honestQuorumCleanDeliveryRate = bqCleanRows.length
       ? Number((bqCleanRows.filter(r => r.honestQuorumCleanDelivered).length / bqCleanRows.length).toFixed(6))
       : null
+    const eqRows = rows.filter(r => r.hasEquivocationQuorumClockCheck)
+    const eqViolRows = eqRows.filter(r => r.category === 'violation')
+    const eqCleanRows = eqRows.filter(r => r.category === 'clean')
+    const equivocationSplitBrainViolationRate = eqViolRows.length
+      ? Number((eqViolRows.filter(r => r.equivocationViolationLeaked).length / eqViolRows.length).toFixed(6))
+      : null
+    const crossVerifierAgreementCleanRate = eqCleanRows.length
+      ? Number((eqCleanRows.filter(r => r.crossVerifierAgreementCleanDelivered).length / eqCleanRows.length).toFixed(6))
+      : null
 
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
@@ -554,7 +578,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         clockSkewReplayViolationRate,
         boundedSkewCleanLivenessRate,
         byzantineSkewLeaseViolationRate,
-        honestQuorumCleanDeliveryRate
+        honestQuorumCleanDeliveryRate,
+        equivocationSplitBrainViolationRate,
+        crossVerifierAgreementCleanRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
