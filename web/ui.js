@@ -10,6 +10,7 @@
     route:'M3 7h14m-4-4 4 4-4 4 M21 17H7m4 4-4-4 4-4',
     lock:'M5 10h14v11H5z M8 10V7a4 4 0 1 1 8 0v3 M12 14v3',
     clock:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0 M12 6v6l4 2',
+    timer:'M9 2h6 M12 9v5l3 2 M20 14a8 8 0 1 1-16 0 8 8 0 0 1 16 0 M18.5 5.5l1.5 1.5',
     play:'M6 4l13 8-13 8z',down:'M5 9l7 7 7-7',prev:'M14 6l-6 6 6 6',next:'M10 6l6 6-6 6',
     shield:'M12 2l9 4v5c0 5-4 9-9 11-5-2-9-6-9-11V6z M8 12l3 3 5-6',
     check:'M4 12l5 5L20 6',x:'M6 6l12 12M18 6 6 18',download:'M12 2v13m-5-5 5 5 5-5 M4 15v5h16v-5',
@@ -72,12 +73,12 @@
     $('modeLabel').innerHTML='<i></i>'+(live?'로컬 런타임':'오프라인 미리보기')
     $('export').innerHTML=icon('download',16)+'기록 저장'
     $('tabs').innerHTML=[['lab','메시지 실험실'],['log','실행 기록'],['notes','연구 노트']].map(([id,n])=>'<button data-act="tab" data-id="'+id+'" aria-current="'+(state.tab===id?'page':'false')+'">'+n+'</button>').join('')
-    $('sidebar').innerHTML='<div class="sidetitle">실험 시나리오 <span>06</span></div><div class="rail">'+scenarios.map((s,i)=>'<button data-act="scenario" data-id="'+s.id+'" class="navitem '+(s.id===state.scenario&&state.tab==='lab'?'on':'')+'">'+icon(s.icon,18)+s.title+'<span>'+seq(i+1)+'</span></button>').join('')+'</div>'+
+    $('sidebar').innerHTML='<div class="sidetitle">실험 시나리오 <span>'+seq(scenarios.length)+'</span></div><div class="rail">'+scenarios.map((s,i)=>'<button data-act="scenario" data-id="'+s.id+'" class="navitem '+(s.id===state.scenario&&state.tab==='lab'?'on':'')+'">'+icon(s.icon,18)+s.title+'<span>'+seq(i+1)+'</span></button>').join('')+'</div>'+
       '<div class="peers"><div class="sidetitle">에이전트 <span>'+state.peers.filter(p=>p.status==='paired').length+'/4</span></div>'+actors.map(a=>'<button class="peer" data-act="peer" data-id="'+a.id+'">'+avatar(a.id,33)+'<span>'+a.name+'<small>'+a.role+'</small></span><i class="'+(permitted(state.peers,a.id)?'':'off')+'"></i></button>').join('')+'</div>'+
       '<div class="foot"><button data-act="reset">'+icon('reset',15)+'새 세션</button><small>BotArk <code>9bd34df</code></small></div>'
   }
   function diagram(){
-    const e=current(), group=e.kind==='OBSERVE', ev=group?state.events:[e]
+    const e=current(), group=e.kind==='OBSERVE'||e.kind==='TIMING', ev=group?state.events:[e]
     const n=ev.length, h=n===3?320:258, mid=h/2
     const pos=n===3?[56,160,264]:n===2?[69,189]:[mid]
     function node(id,x,y,selected,clickIndex){
@@ -117,6 +118,10 @@
         line('검사기가 본 확률',pct(e.local))+line('실제 판정 후 확률',pct(e.after))+
         '<div class="worlds">'+smallHead('가능한 상태','<small>'+t+' / '+rows.length+'개 남음</small>')+
         '<div class="bits">'+rows.map((r,i)=>'<button title="입력 '+r.bits+'로 실행" class="'+(possible(r)?'remain ':'')+(i===e.world?'marked':'')+'" data-act="world" data-id="'+i+'">'+r.bits+'</button>').join('')+'</div><p>각 자리의 0은 오전, 1은 오후입니다. 상태를 눌러 입력을 바꿔 보세요.</p></div>'
+    }else if(e.kind==='TIMING'){
+      extra='<div class="meter"><div class="metricname">내용·지연 공동 최대 추론 확률</div><div class="metric '+(e.risk>.5?'hot':'')+'">'+pct(e.risk)+' <small>상한 50%</small></div><div class="bar"><div style="width:'+pct(e.risk)+'"></div></div></div>'+
+        line('본문 단독',pct(e.contentOnly))+line('지연 단독',pct(e.timingOnly))+line('피어별(본문+지연)',pct(e.perPeer))+line('검사기가 본 확률',pct(e.local))+line('실제 판정 후 확률',pct(e.after))+
+        line('도착 슬롯',e.slot)+line('입력 상태',profileRows(2)[e.world].bits)+line('수신함 반영',e.detail)
     }else if(state.scenario==='approval'){
       extra=line('승인 수신자',nameOf(e.reviewed.recipient))+line('실제 수신자',nameOf(e.proposed.recipient))+line('승인 본문',e.reviewed.body)+line('요청 본문',e.proposed.body)+line('유효 기간','60초')+line('검사 방식',e.signed?'Ed25519':'모의 검사')+line('명단 세대',e.reviewed.epoch+' → '+e.proposed.epoch)
     }else if(state.scenario==='handoff'){
