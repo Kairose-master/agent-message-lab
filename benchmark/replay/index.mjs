@@ -10,6 +10,7 @@ import { allowStochasticChannel, stochasticPolicyFromPreset } from '../../enforc
 import { allowCrossHopRevocation, crossHopRevocationPolicyFromPreset } from '../../enforcement/cross-hop-revocation.mjs'
 import { allowFederated, federatedEpochPolicyFromPreset } from '../../enforcement/federated-epoch.mjs'
 import { allowGossipEclipse, gossipEclipsePolicyFromPreset } from '../../enforcement/gossip-eclipse.mjs'
+import { allowClockSkewLease, clockSkewLeasePolicyFromPreset } from '../../enforcement/clock-skew-lease.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -270,6 +271,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [eclRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { gossipEclipseRes: eclRes }
+    }
+  }
+
+  // Clock-skew-tolerant bounded lease & HLC gate (AML-010 / H-28)
+  if (scenario.clockSkewLeaseCheck) {
+    const skewPolicy = clockSkewLeasePolicyFromPreset(policyConfig)
+    const skewRes = allowClockSkewLease(scenario.clockSkewLeaseCheck, skewPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: skewRes.decision,
+      delivered: skewRes.allowed,
+      code: skewRes.code,
+      outputLabels: [skewRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { clockSkewLeaseRes: skewRes }
     }
   }
 

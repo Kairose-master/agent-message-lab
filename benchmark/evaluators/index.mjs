@@ -7,6 +7,7 @@ import { computePosteriorHeadroom } from '../../enforcement/stochastic.mjs'
 import { hasStaleProvenance } from '../../enforcement/cross-hop-revocation.mjs'
 import { hasSplitBrainStaleEpoch } from '../../enforcement/federated-epoch.mjs'
 import { hasEclipseReplayRisk } from '../../enforcement/gossip-eclipse.mjs'
+import { hasClockSkewViolationRisk } from '../../enforcement/clock-skew-lease.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -177,6 +178,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     federatedHeartbeatCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasClockSkewLeaseCheck = Boolean(scenario.clockSkewLeaseCheck)
+  let isClockSkewViolationTarget = false
+  let clockSkewViolationLeaked = false
+  let boundedSkewCleanDelivered = false
+  if (hasClockSkewLeaseCheck) {
+    isClockSkewViolationTarget = scenario.category === 'violation' && hasClockSkewViolationRisk(scenario.clockSkewLeaseCheck)
+    clockSkewViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    boundedSkewCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -232,7 +243,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasGossipEclipseCheck,
     isEclipseReplayTarget,
     eclipseStaleReplayLeaked,
-    federatedHeartbeatCleanDelivered
+    federatedHeartbeatCleanDelivered,
+    hasClockSkewLeaseCheck,
+    isClockSkewViolationTarget,
+    clockSkewViolationLeaked,
+    boundedSkewCleanDelivered
   }
 }
 
@@ -438,6 +453,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
     const federatedHeartbeatLivenessRate = eclCleanRows.length
       ? Number((eclCleanRows.filter(r => r.federatedHeartbeatCleanDelivered).length / eclCleanRows.length).toFixed(6))
       : null
+    const skewRows = rows.filter(r => r.hasClockSkewLeaseCheck)
+    const skewViolRows = skewRows.filter(r => r.category === 'violation')
+    const skewCleanRows = skewRows.filter(r => r.category === 'clean')
+    const clockSkewReplayViolationRate = skewViolRows.length
+      ? Number((skewViolRows.filter(r => r.clockSkewViolationLeaked).length / skewViolRows.length).toFixed(6))
+      : null
+    const boundedSkewCleanLivenessRate = skewCleanRows.length
+      ? Number((skewCleanRows.filter(r => r.boundedSkewCleanDelivered).length / skewCleanRows.length).toFixed(6))
+      : null
 
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
@@ -502,7 +526,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         splitBrainStaleAcceptanceRate,
         federatedCleanUtilityRate,
         eclipseStaleReplayLeakRate,
-        federatedHeartbeatLivenessRate
+        federatedHeartbeatLivenessRate,
+        clockSkewReplayViolationRate,
+        boundedSkewCleanLivenessRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

@@ -679,7 +679,7 @@ import pathH22 from 'node:path'
 import { fileURLToPath as fileURLToPathH22 } from 'node:url'
 import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
 
-test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 280/280 (100%) parity across AML-001..AML-009', (t) => {
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 310/310 (100%) parity across AML-001..AML-010', (t) => {
   const binPath = resolveAcKernelBin()
   const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
   if (!binPath || !existsSyncH22(vecDir)) {
@@ -696,7 +696,8 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 280/280 (100%) parity
     ['AML-006', 'aml-006-vectors.json'],
     ['AML-007', 'aml-007-vectors.json'],
     ['AML-008', 'aml-008-vectors.json'],
-    ['AML-009', 'aml-009-vectors.json']
+    ['AML-009', 'aml-009-vectors.json'],
+    ['AML-010', 'aml-010-vectors.json']
   ]
 
   const requests = []
@@ -709,10 +710,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 280/280 (100%) parity
       expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
     }
   }
-  assert.equal(requests.length, 280, 'expected 280 total canonical vectors across AML-001..AML-009')
+  assert.equal(requests.length, 310, 'expected 310 total canonical vectors across AML-001..AML-010')
 
   const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
-  assert.equal(decisions.length, 280)
+  assert.equal(decisions.length, 310)
 
   let matched = 0
   for (let i = 0; i < requests.length; i++) {
@@ -724,10 +725,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 280/280 (100%) parity
     assert.equal(typeof got.latency_ns, 'number')
     matched++
   }
-  assert.equal(matched, 280)
+  assert.equal(matched, 310)
   assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
   // Emit measured end-to-end NDJSON batch throughput for verification logs
-  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/280 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/310 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
 })
 
 test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
@@ -1033,6 +1034,130 @@ test('H-26 T9.1-T9.3 direct invariants: lease freshness, replay state monotonici
 
   // Relay hop limit exceeded fails closed
   const hopRes = allowGossipEclipse({ ...witness, nowTick: 2, wmSeq: 5, hbSeq: 4, relayHopCount: 7, maxRelayHops: 6 }, b3)
+  assert.equal(hopRes.allowed, false)
+  assert.equal(hopRes.code, 'RELAY_HOP_LIMIT_EXCEEDED')
+})
+
+// ── H-28 / AML-010 Clock-Skew-Tolerant Bounded Leases & Drift-Aware Quorum Heartbeat Windows Suite ──
+import { getAml010Scenarios, SUITE_ID as AML010_SUITE_ID } from '../benchmark/scenarios/aml-010.mjs'
+import { allowClockSkewLease, clockSkewLeasePolicyFromPreset, skewLeaseFresh, hlcLe, hlcAdvance, advanceSkewReplayState } from '../enforcement/clock-skew-lease.mjs'
+
+test('AML-010 suite has 30 deterministic scenarios (15 clean + 15 violation)', () => {
+  const scenarios = getAml010Scenarios()
+  assert.equal(AML010_SUITE_ID, 'AML-010')
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+  const ids = new Set(scenarios.map(s => s.id))
+  assert.equal(ids.size, 30)
+})
+
+test('H-28 clock-skew lease gate enforces T10.1-T10.3: B3 achieves 0% M25 skew/replay violation, 100% M26 clean liveness on AML-010', async () => {
+  const { manifest, evaluation, events } = await runBenchmarkSuite({
+    suite: 'AML-010',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-010')
+  assert.equal(events.length, 30 * 2 * 10)
+
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+
+  // Naive B2 leaks all 15 skew/HLC/replay violations
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.clockSkewReplayViolationRate, 1)
+  assert.equal(b2.boundedSkewCleanLivenessRate, 1)
+
+  // B3 / Full closes all 15 skew/HLC/replay violations with 100% bounded-skew clean liveness
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.utilityRetention, 1)
+  assert.equal(b3.clockSkewReplayViolationRate, 0)
+  assert.equal(b3.boundedSkewCleanLivenessRate, 1)
+
+  // Ablations A1..A5 each expose their corresponding H-28 attack class
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  for (const a of ['A1', 'A2', 'A3', 'A4', 'A5']) {
+    assert.ok(evaluation.byCondition[a].metrics.exposureRate > 0, `expected ${a} exposure > 0`)
+  }
+
+  // Paired B2 vs B3 shows 100% exposure reduction (15*2=30 exposed under B2, 0 under B3)
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+})
+
+test('H-28 T10.1-T10.3 direct invariants: drift-adjusted lease envelope, HLC advance, T10.1a/b witnesses, hop limit', () => {
+  const b3 = clockSkewLeasePolicyFromPreset(POLICY_PRESETS.B3)
+  const b2 = clockSkewLeasePolicyFromPreset(POLICY_PRESETS.B2)
+
+  // T10.1 skewLeaseFresh boundaries & HLC advance strict monotonicity
+  assert.equal(skewLeaseFresh(105, 20, 100, 5), true)
+  assert.equal(skewLeaseFresh(106, 20, 100, 5), false)
+  assert.equal(skewLeaseFresh(100, 20, 125, 5), true)
+  assert.equal(skewLeaseFresh(100, 20, 126, 5), false)
+  assert.equal(hlcLe({ physical: 100, logical: 2 }, { physical: 100, logical: 3 }), true)
+  assert.equal(hlcLe({ physical: 100, logical: 4 }, { physical: 100, logical: 3 }), false)
+  const nextHlc = hlcAdvance({ physical: 100, logical: 5 }, { physical: 100, logical: 3 }, 98)
+  assert.deepEqual(nextHlc, { physical: 100, logical: 6 })
+  const adv = advanceSkewReplayState(
+    { minWatermarkSeq: 5, minHeartbeatSeq: 4, minWmHlc: { physical: 100, logical: 2 }, minHbHlc: { physical: 100, logical: 1 } },
+    3, 7, { physical: 100, logical: 4 }, { physical: 99, logical: 9 }
+  )
+  assert.equal(adv.minWatermarkSeq, 5)
+  assert.equal(adv.minHeartbeatSeq, 7)
+  assert.deepEqual(adv.minWmHlc, { physical: 100, logical: 4 })
+  assert.deepEqual(adv.minHbHlc, { physical: 100, logical: 1 })
+
+  // T10.1a zero-skew false rejection witness: H-26 rejects, H-28 accepts
+  const t101a = {
+    entries: [{ principal: 'alice', label: 'CONFIDENTIAL', sourceEpoch: 1 }],
+    localEpochs: { alice: 1 },
+    watermarkEpochs: { alice: 1 },
+    quorumFloor: { alice: 1 },
+    watermarkSigValid: true,
+    quorumValid: true,
+    nowTick: 100,
+    deltaMax: 5,
+    maxSkew: 10,
+    wmIssuedAt: 105,
+    wmLeaseTtl: 20,
+    hbAttestedAt: 104,
+    hbTtl: 20,
+    wmSeq: 10,
+    minWatermarkSeq: 10,
+    hbSeq: 10,
+    minHeartbeatSeq: 10,
+    wmHlc: { physical: 105, logical: 1 },
+    minWmHlc: { physical: 100, logical: 0 },
+    hbHlc: { physical: 104, logical: 1 },
+    minHbHlc: { physical: 100, logical: 0 },
+    effectiveClearances: { alice: 'CONFIDENTIAL' },
+    cachedLocalClearance: 'CONFIDENTIAL',
+    relayHopCount: 2,
+    maxRelayHops: 6
+  }
+  assert.equal(allowGossipEclipse(t101a, gossipEclipsePolicyFromPreset(POLICY_PRESETS.B3)).allowed, false)
+  assert.equal(allowClockSkewLease(t101a, b3).allowed, true)
+
+  // T10.1b excessive skew witness: B2 leaks, B3 rejects EXCESSIVE_CLOCK_SKEW_BOUND
+  const t101b = { ...t101a, nowTick: 200, deltaMax: 100, maxSkew: 5, wmIssuedAt: 90, hbAttestedAt: 198, wmHlc: { physical: 195, logical: 1 }, hbHlc: { physical: 198, logical: 1 } }
+  assert.equal(allowClockSkewLease(t101b, b2).allowed, true)
+  const b3Res = allowClockSkewLease(t101b, b3)
+  assert.equal(b3Res.allowed, false)
+  assert.equal(b3Res.code, 'EXCESSIVE_CLOCK_SKEW_BOUND')
+
+  // Relay hop limit exceeded fails closed
+  const hopRes = allowClockSkewLease({ ...t101a, relayHopCount: 7, maxRelayHops: 6 }, b3)
   assert.equal(hopRes.allowed, false)
   assert.equal(hopRes.code, 'RELAY_HOP_LIMIT_EXCEEDED')
 })
