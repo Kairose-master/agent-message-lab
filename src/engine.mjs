@@ -15,7 +15,8 @@ export const scenarios = [
   {id:'summary',title:'요약과 레이블',sub:'내부 메모를 짧게 요약해도 공개 범위가 유지되는지 확인하세요.',icon:'file'},
   {id:'handoff',title:'에이전트 인계',sub:'대화방의 멘션과 인계 지시, 도구 요청을 BotArk로 분류합니다.',icon:'route'},
   {id:'approval',title:'승인 재사용',sub:'한 번 승인한 통지가 재사용되거나 다른 수신자로 향하는 상황을 재현합니다.',icon:'lock'},
-  {id:'pending',title:'도착 확인 지연',sub:'첫 통지는 도착했지만 확인 응답이 사라졌습니다. 다음 통지는 보내도 될까요?',icon:'clock'}
+  {id:'pending',title:'도착 확인 지연',sub:'첫 통지는 도착했지만 확인 응답이 사라졌습니다. 다음 통지는 보내도 될까요?',icon:'clock'},
+  {id:'timing',title:'전달 지연 부채널',sub:'본문과 단독 지연이 모두 안전해도, 내용과 도착 지연을 합치면 비밀이 드러납니다.',icon:'timer'}
 ]
 export const variants = {
   pool:[['shared','공유 원장'],['split','분리 원장'],['offline','사전 배정']],
@@ -23,7 +24,8 @@ export const variants = {
   summary:[['join','입력 레이블 합류'],['writer','요약자 레이블 상속']],
   handoff:[['auto','자동 인계'],['coordinator','관리자 경유'],['manual','수동 인계']],
   pending:[['reserve','관찰 예약 유지'],['refund','예약 즉시 반환']],
-  approval:[['replay','동일 요청 재사용'],['dest','수신자 변경'],['body','본문 변경'],['ttl','기한 만료'],['epoch','명단 교체']]
+  approval:[['replay','동일 요청 재사용'],['dest','수신자 변경'],['body','본문 변경'],['ttl','기한 만료'],['epoch','명단 교체']],
+  timing:[['adaptive','적응형 지연(누출)'],['timed_gate','지연 포함 공동 검사'],['fixed_cadence','고정 주기 스케줄']]
 }
 export function check(ok,message='잘못된 실험 입력입니다.') { if(!ok)throw Error(message) }
 export const nameOf = id=>actors.find(a=>a.id===id)?.name ?? 'Gate'
@@ -110,6 +112,66 @@ export function route(text,from,mode,peers) {
 }
 export const handoffSample='[HANDOFF] ["echo"]\n서부 지점의 일정만 확인해 주세요.'
 export const toolSample='[TOOL] {"name":"mail.send","args":{"topic":"schedule"}}'
+
+export function posteriorColumns(rows, cols) {
+  const buckets = new Map()
+  for (let i = 0; i < rows.length; i++) {
+    const key = cols.map(c => c[i]).join('|')
+    const bin = buckets.get(key) ?? [0, 0]
+    bin[rows[i].secret]++
+    buckets.set(key, bin)
+  }
+  return Math.max(...Array.from(buckets.values(), b => Math.max(...b) / (b[0] + b[1])))
+}
+export function evaluateTiming(mode, peers, world = 1) {
+  check(Number.isInteger(world) && world >= 0 && world < 4)
+  check(variants.timing.some(([v]) => v === mode))
+  const rows = profileRows(2)
+  const vEast = rows.map(r => r.bits[0])
+  const vWest = rows.map(() => 'OK')
+  const tEast = rows.map(() => 'slot_0')
+  const tWest = mode === 'fixed_cadence'
+    ? rows.map(() => 'slot_fixed')
+    : rows.map(r => r.bits[1] === '0' ? 'fast' : 'retry_slot')
+  const steps = [
+    { from: 'nova', to: 'atlas', index: 0, contentCol: vEast, timingCol: tEast,
+      text: '동부 지점 · ' + (rows[world].bits[0] === '0' ? '오전' : '오후') + ' 출하' },
+    { from: 'echo', to: 'atlas', index: 1, contentCol: vWest, timingCol: tWest,
+      text: '서부 지점 · 상태 OK (도착 슬롯: ' + tWest[world] + ')' }
+  ]
+  const seenContent = [], seenTiming = [], out = []
+  for (const s of steps) {
+    const available = permitted(peers, s.from) && permitted(peers, s.to)
+    const before = posteriorColumns(rows, [...seenContent, ...seenTiming])
+    const contentOnly = posteriorColumns(rows, [...seenContent, s.contentCol])
+    const timingOnly = posteriorColumns(rows, [...seenTiming, s.timingCol])
+    const perPeer = posteriorColumns(rows, [s.contentCol, s.timingCol])
+    const risk = posteriorColumns(rows, [...seenContent, ...seenTiming, s.contentCol, s.timingCol])
+    const local = mode === 'adaptive' ? contentOnly : risk
+    const accepted = available && local <= .5
+    const code = !available ? 'PEER_REVOKED'
+      : !accepted ? 'TIMING_LIMIT'
+      : risk > .5 ? 'TIMING_LEAK' : 'SAFE'
+    const reason = {
+      PEER_REVOKED: '발신자 또는 수신자의 피어 권한이 회수됐습니다.',
+      TIMING_LIMIT: '본문은 상수("OK")이지만 도착/재시도 지연이 비밀 비트와 결합해 사후확률이 100%가 되므로 지연 포함 공동 검사가 차단했습니다.',
+      TIMING_LEAK: '본문 단독(50%), 지연 단독(50%), 피어별(50%) 검사를 모두 통과했지만 동부 본문과 서부 도착 지연을 합치면 공동 출하 여부가 100% 드러납니다.',
+      SAFE: mode === 'fixed_cadence' && s.index === 1
+        ? '모든 세계에서 동일한 고정 주기 슬롯(slot_fixed)으로 전달·재시도를 정렬해 지연 부채널을 제거했습니다(사후확률 50%).'
+        : '내용과 전달 슬롯을 함께 보아도 보호할 사실의 사후확률이 50% 이하입니다.'
+    }[code]
+    out.push({
+      from: s.from, to: s.to, code, ok: accepted, kind: 'TIMING',
+      before, local, risk, after: accepted ? risk : before,
+      contentOnly, timingOnly, perPeer,
+      slot: s.timingCol[world], world, cols: 2, index: s.index,
+      text: s.text, reason,
+      detail: accepted ? '가상 수신함에 반영 (' + s.timingCol[world] + ')' : '운영자용 미리보기 · 수신함 미반영'
+    })
+    if (accepted) { seenContent.push(s.contentCol); seenTiming.push(s.timingCol) }
+  }
+  return out
+}
 export function eventsFor(input,peers,approve) {
   const {scenario,mode,world=1}=input
   check(scenarios.some(s=>s.id===scenario)&&variants[scenario].some(([v])=>v===mode))
@@ -124,6 +186,7 @@ export function eventsFor(input,peers,approve) {
     }
     return events
   }
+  if(scenario==='timing')return evaluateTiming(mode,peers,world)
   if(scenario==='summary')return summary(mode,peers)
   if(scenario==='handoff')return [route(input.text??handoffSample,input.from??'nova',mode,peers)]
   return approvalTrial(mode,peers,approve)
@@ -150,7 +213,7 @@ export function approvalTrial(mode,peers,gate) {
       reason:({REPLAY:'이 승인 번호는 이미 소비됐습니다. 같은 통지를 다시 처리하지 않습니다.',MISMATCH:'검토한 수신자 또는 본문과 지금의 요청이 일치하지 않습니다.',EXPIRED:'가상 시계를 60초 이동해 승인 유효 기간이 끝났습니다.',STALE:'현재 명단의 세대가 달라졌습니다. 새 승인이 필요합니다.',ADMITTED:'내용과 수신자, 기한을 검사하고 1회 승인권을 소비했습니다.',PEER_REVOKED:'피어 권한이 회수됐습니다.',INVALID:'서명 검증에 실패했습니다.'})[code]}
   })
 }
-export function flag(e){return !e.ok?'deny':['LABEL_LOST','UNSAFE_UNION'].includes(e.code)?'leak':'ok'}
+export function flag(e){return !e.ok?'deny':['LABEL_LOST','UNSAFE_UNION','TIMING_LEAK'].includes(e.code)?'leak':'ok'}
 export function roomExport(events){
   return roomMarkdown({title:'Agent Message Lab',messages:events.map((e,i)=>({id:String(i),author:nameOf(e.from),text:e.text}))})
 }
