@@ -1,0 +1,12 @@
+#![targets("x86_64-linux")]
+// Research sketch only. Four equiprobable worlds 00, 01, 10, 11.
+// Protected bit = (x == y). Left sends x, right sends y.
+// A true input picks Left. The observer sees BOTH the sender and the bit.
+// For this exact profile, a balanced visible choice must be constant.
+#[total]
+pub fn visible_sender4(l00: bool, l01: bool, l10: bool, l11: bool) -> bool
+    ensures { result ≡ ((l00 && l01 && l10 && l11) ||
+                        (not l00 && not l01 && not l10 && not l11)) }
+{
+    (l00 && l01 && l10 && l11) || (!l00 && !l01 && !l10 && !l11)
+}

@@ -1,0 +1,15 @@
+{
+  "name": "agent-message-lab",
+  "private": true,
+  "version": "0.1.0",
+  "type": "module",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/build.mjs && node src/server.mjs",
+    "test": "node scripts/build.mjs && node --test tests/*.test.mjs",
+    "demo": "node scripts/build.mjs && node scripts/demo.mjs"
+  }
+}

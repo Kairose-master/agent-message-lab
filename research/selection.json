@@ -1,0 +1,30 @@
+{
+  "four": {
+    "cases": 16,
+    "tagged": 2,
+    "untagged": 8,
+    "source": 6,
+    "hiddenOnly": 6,
+    "marginalsOnly": 0,
+    "disagree": 0
+  },
+  "eight": {
+    "cases": 618240,
+    "tagged": 52470,
+    "untagged": 239890,
+    "source": 169050,
+    "hiddenOnly": 187420,
+    "marginalsOnly": 15360,
+    "disagree": 0
+  },
+  "identicalBody": 10176,
+  "jointSafePairs": 1323,
+  "jointSafeIdenticalBody": 6336,
+  "histogram": {
+    "ordered": 32904,
+    "same": 2184,
+    "unorderedDistinct": 15360,
+    "sameBody": 10176,
+    "jointSameBody": 6336
+  }
+}

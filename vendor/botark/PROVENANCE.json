@@ -1,0 +1,54 @@
+{
+  "repo": "Kairose-master/botark",
+  "ref": "cursor/peersync-identity-invite-store-dd53",
+  "commit": "9bd34df59edf76ebcc51ef9263b513a5129c7739",
+  "github_commit_time": "2026-12-20T12:56:10Z",
+  "branch_count": 71,
+  "license": "MIT",
+  "files": [
+    {
+      "path": "LICENSE",
+      "blob": "588665c11256618d09c2ea9790dd85135bfa2d7e"
+    },
+    {
+      "path": "src/renderer/src/rooms/model.ts",
+      "blob": "cbf1072843d848235cf4415988b4c7cbe57f78db"
+    },
+    {
+      "path": "src/renderer/src/rooms/toolRequests.ts",
+      "blob": "af801b9fe0183d3247a7953acba792904a710973"
+    },
+    {
+      "path": "src/shared/id.ts",
+      "blob": "0f8be300514100dbab7118c27f2007dc923ce856"
+    },
+    {
+      "path": "src/main/jsonFile.ts",
+      "blob": "a406a12cb7af0299a656bcb6d4810fdc2972c443"
+    },
+    {
+      "path": "src/main/peersync/endpoints.ts",
+      "blob": "7a1e67068ff473e156998607d323e86ea73832af"
+    },
+    {
+      "path": "src/main/peersync/errors.ts",
+      "blob": "2c2f9a4a29d135efe33c87965ea8d81c32066c54"
+    },
+    {
+      "path": "src/main/peersync/identity.ts",
+      "blob": "15a5d72eb376e572d3ab2aa501a3200cfe9dbda8"
+    },
+    {
+      "path": "src/main/peersync/keys.ts",
+      "blob": "31610574e3c965fa1f7a3c27d1d95b672e954235"
+    },
+    {
+      "path": "src/main/peersync/invite.ts",
+      "blob": "db7680432356fa49413758f362451e489b0a2903"
+    },
+    {
+      "path": "src/main/peersync/peer-store.ts",
+      "blob": "383c25ae233f3769e2e9aba1f804b9d93eae5d8d"
+    }
+  ]
+}

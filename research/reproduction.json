@@ -1,0 +1,20 @@
+{
+  "binaryTables": {
+    "functions": 70,
+    "triples": 54740,
+    "pairPass": 9928,
+    "jointPass": 9736,
+    "tripleMisses": 192,
+    "layouts": 164220,
+    "allowed": 49248,
+    "unsafe": 114972,
+    "twoOnly": 49824,
+    "layoutMisses": 576
+  },
+  "equivalence": {
+    "families": 167,
+    "partitions": 1169,
+    "independent": 227,
+    "disagreements": 0
+  }
+}

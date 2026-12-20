@@ -1,0 +1,459 @@
+{
+  "source_id": "S53",
+  "snapshot": "79b2b3f81967aafa9f26588460c1f07025df5e4e",
+  "home": "https://kairose-master.github.io/agent-messaging-architecture/en/",
+  "chapters": [
+    {
+      "chapter": 1,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch01-after-orchestration/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch01-after-orchestration.md",
+      "locator": "1.3–1.5",
+      "application": "Resolve requester, operator, affected owners and actual observers separately.",
+      "paper": "§§1–2, 10.1"
+    },
+    {
+      "chapter": 2,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch02-bottlenecks-and-slop/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch02-bottlenecks-and-slop.md",
+      "locator": "2.7",
+      "application": "Keep exact business obligations in a separately authenticated task manifest across summaries.",
+      "paper": "§§9.1, 10.3"
+    },
+    {
+      "chapter": 3,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch03-limits-of-inbox-model/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch03-limits-of-inbox-model.md",
+      "locator": "3.2–3.6",
+      "application": "Inbox messages are untrusted proposals. No run starts merely on message receipt.",
+      "paper": "§§6, 11.1"
+    },
+    {
+      "chapter": 4,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch04-classical-ifc/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch04-classical-ifc.md",
+      "locator": "4.6–4.8",
+      "application": "Preserve owner policies when an exception releases one view.",
+      "paper": "§§2–3, 7"
+    },
+    {
+      "chapter": 5,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch05-ifc-for-llm-agents/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch05-ifc-for-llm-agents.md",
+      "locator": "5.5–5.9",
+      "application": "Separate plan selection from reading a private row and from tool execution.",
+      "paper": "§§4, 10.1, 11.1"
+    },
+    {
+      "chapter": 6,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch06-declassification-and-causal-logs/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch06-declassification-and-causal-logs.md",
+      "locator": "6.2–6.6",
+      "application": "Extend the causal record to planning and durable cross-room reservations. Preserve isolated sessions.",
+      "paper": "§§3, 5, 11.2"
+    },
+    {
+      "chapter": 7,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch07-transport-and-identity/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch07-transport-and-identity.md",
+      "locator": "7.4–7.7",
+      "application": "Separate room membership, replay checks and bot authority from accumulated knowledge.",
+      "paper": "§§9.1, 11.2"
+    },
+    {
+      "chapter": 8,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch08-case-study-peersync/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch08-case-study-peersync.md",
+      "locator": "8.5–8.7",
+      "application": "Treat PeerSync dispatch and signed roster behavior as a design case. Pin its source.",
+      "paper": "§§9.1, 11.1"
+    },
+    {
+      "chapter": 9,
+      "url": "https://kairose-master.github.io/agent-messaging-architecture/en/chapters/ch09-principles-and-open-problems/",
+      "pinned": "https://github.com/Kairose-master/agent-messaging-architecture/blob/79b2b3f81967aafa9f26588460c1f07025df5e4e/content/en/chapters/ch09-principles-and-open-problems.md",
+      "locator": "9.1–9.2",
+      "application": "Model collusion, approval fatigue and private auditing with explicit caveats about unobserved channels.",
+      "paper": "§§11.2–13"
+    }
+  ],
+  "semantics": {
+    "same_work": "Same work or design, possibly another revision or publisher copy. Cite the sources.jsonl edition.",
+    "related": "Different work or protocol snapshot. See the mapped sources for the version actually checked.",
+    "index_only": "Discovery pointer from the wiki. No claim of independently reviewing the item."
+  },
+  "external_index": [
+    {
+      "key": "brooks1975",
+      "url": "https://openalex.org/W2123586642",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "conway1968",
+      "url": "https://www.melconway.com/Home/pdf/committees.pdf",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "shumailov2024",
+      "url": "https://doi.org/10.1038/s41586-024-07566-y",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "shumailov2023",
+      "url": "https://arxiv.org/abs/2305.17493",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "gerstgrasser2024",
+      "url": "https://arxiv.org/abs/2404.01413",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "cemri2025",
+      "url": "https://arxiv.org/abs/2503.13657",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "ju2026",
+      "url": "https://arxiv.org/abs/2407.07791",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "hammond2025",
+      "url": "https://arxiv.org/abs/2502.14143",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "kommers2026",
+      "url": "https://arxiv.org/abs/2601.06060",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "whittaker1996",
+      "url": "https://doi.org/10.1145/238386.238530",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "dabbish2006",
+      "url": "https://doi.org/10.1145/1180875.1180941",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "espinosa2007",
+      "url": "https://doi.org/10.2753/MIS0742-1222240104",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "kooti2015",
+      "url": "https://arxiv.org/abs/1504.00704",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "bell1976",
+      "url": "https://doi.org/10.21236/ADA023588",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "denning1976",
+      "url": "https://doi.org/10.1145/360051.360056",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "biba1977",
+      "url": "https://web.archive.org/web/2020/https://apps.dtic.mil/dtic/tr/fulltext/u2/a039324.pdf",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "lampson1973",
+      "url": "https://doi.org/10.1145/362375.362389",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "myers1997",
+      "url": "https://doi.org/10.1145/268998.266669",
+      "status": "same_work",
+      "source_ids": [
+        "S02"
+      ]
+    },
+    {
+      "key": "myers2000",
+      "url": "https://doi.org/10.1145/363516.363526",
+      "status": "related",
+      "source_ids": [
+        "S02",
+        "S03"
+      ]
+    },
+    {
+      "key": "sabelfeld2003",
+      "url": "https://doi.org/10.1109/JSAC.2002.806121",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "efstathopoulos2005",
+      "url": "https://doi.org/10.1145/1095810.1095813",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "zeldovich2006",
+      "url": "https://www.usenix.org/conference/osdi-06/making-information-flow-explicit-histar",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "krohn2007",
+      "url": "https://doi.org/10.1145/1294261.1294293",
+      "status": "same_work",
+      "source_ids": [
+        "S06"
+      ]
+    },
+    {
+      "key": "greshake2023",
+      "url": "https://arxiv.org/abs/2302.12173",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "willison2023",
+      "url": "https://simonwillison.net/2023/Apr/25/dual-llm-pattern/",
+      "status": "same_work",
+      "source_ids": [
+        "S18"
+      ]
+    },
+    {
+      "key": "debenedetti2024",
+      "url": "https://arxiv.org/abs/2406.13352",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "debenedetti2025",
+      "url": "https://arxiv.org/abs/2503.18813",
+      "status": "same_work",
+      "source_ids": [
+        "S19"
+      ]
+    },
+    {
+      "key": "costa2025",
+      "url": "https://arxiv.org/abs/2505.23643",
+      "status": "same_work",
+      "source_ids": [
+        "S20"
+      ]
+    },
+    {
+      "key": "beurer2025",
+      "url": "https://arxiv.org/abs/2506.08837",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "wu2025",
+      "url": "https://arxiv.org/abs/2403.04960",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "shi2025",
+      "url": "https://arxiv.org/abs/2504.11703",
+      "status": "same_work",
+      "source_ids": [
+        "S59"
+      ]
+    },
+    {
+      "key": "zhong2025",
+      "url": "https://arxiv.org/abs/2502.08966",
+      "status": "same_work",
+      "source_ids": [
+        "S58"
+      ]
+    },
+    {
+      "key": "liu2024",
+      "url": "https://arxiv.org/abs/2310.12815",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "garby2026",
+      "url": "https://arxiv.org/abs/2602.20064",
+      "status": "same_work",
+      "source_ids": [
+        "S57"
+      ]
+    },
+    {
+      "key": "sabelfeld2009",
+      "url": "https://doi.org/10.3233/JCS-2009-0352",
+      "status": "same_work",
+      "source_ids": [
+        "S01"
+      ]
+    },
+    {
+      "key": "pasquier2017",
+      "url": "https://doi.org/10.1145/3127479.3129249",
+      "status": "same_work",
+      "source_ids": [
+        "S25"
+      ]
+    },
+    {
+      "key": "sequeira2026",
+      "url": "https://arxiv.org/abs/2603.22868",
+      "status": "same_work",
+      "source_ids": [
+        "S60"
+      ]
+    },
+    {
+      "key": "shah2026",
+      "url": "https://arxiv.org/abs/2606.08275",
+      "status": "same_work",
+      "source_ids": [
+        "S27"
+      ]
+    },
+    {
+      "key": "perrin2018",
+      "url": "https://noiseprotocol.org/noise.html",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "perrin2025",
+      "url": "https://signal.org/docs/specifications/doubleratchet/",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "barnes2023",
+      "url": "https://www.rfc-editor.org/rfc/rfc9420.html",
+      "status": "same_work",
+      "source_ids": [
+        "S56"
+      ]
+    },
+    {
+      "key": "fipa2002",
+      "url": "http://www.fipa.org/specs/fipa00061/SC00061G.html",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "finin1994",
+      "url": "https://doi.org/10.1145/191246.191322",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "labrou1999",
+      "url": "https://doi.org/10.1109/5254.757631",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "mcp",
+      "url": "https://modelcontextprotocol.io/specification/latest",
+      "status": "related",
+      "source_ids": [
+        "S34",
+        "S35",
+        "S36"
+      ]
+    },
+    {
+      "key": "a2a",
+      "url": "https://a2a-protocol.org/latest/specification/",
+      "status": "related",
+      "source_ids": [
+        "S55"
+      ]
+    },
+    {
+      "key": "didcomm",
+      "url": "https://identity.foundation/didcomm-messaging/spec/",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "anp",
+      "url": "https://agent-network-protocol.com/",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "ehtesham2025",
+      "url": "https://arxiv.org/abs/2505.02279",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_i175",
+      "url": "https://github.com/qybaihe/botark/issues/175",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_pr180",
+      "url": "https://github.com/qybaihe/botark/pull/180",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_i195",
+      "url": "https://github.com/qybaihe/botark/issues/195",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_pr212",
+      "url": "https://github.com/qybaihe/botark/pull/212",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_pr214",
+      "url": "https://github.com/qybaihe/botark/pull/214",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_pr217",
+      "url": "https://github.com/qybaihe/botark/pull/217",
+      "status": "index_only",
+      "source_ids": []
+    },
+    {
+      "key": "botark_rfc",
+      "url": "https://github.com/qybaihe/botark/blob/main/docs/peer-sync/README.md",
+      "status": "same_work",
+      "source_ids": [
+        "S54"
+      ]
+    }
+  ]
+}

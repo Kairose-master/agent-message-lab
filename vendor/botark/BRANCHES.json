@@ -1,0 +1,362 @@
+{
+  "repo": "Kairose-master/botark",
+  "date_kst": "2026-12-20",
+  "selection": "max by GitHub head commit created_at, not push time or name",
+  "heads": [
+    {
+      "name": "cursor/peersync-identity-invite-store-dd53",
+      "sha": "9bd34df59edf76ebcc51ef9263b513a5129c7739",
+      "at": "2026-12-20T12:56:10Z"
+    },
+    {
+      "name": "main",
+      "sha": "21a6677fbee0a16955c4cf99623a07e92399f90f",
+      "at": "2026-12-20T07:10:41Z"
+    },
+    {
+      "name": "cursor/noise-hardening-2a-ii-0302",
+      "sha": "43d47396b8de8673ef8aca245ce297c33a4ccf53",
+      "at": "2026-12-20T05:30:12Z"
+    },
+    {
+      "name": "cursor/crypto-noise-move-99f5",
+      "sha": "74f253c963aece56fd7be5aa7aef6376cee1de45",
+      "at": "2026-12-20T03:08:06Z"
+    },
+    {
+      "name": "test",
+      "sha": "3899b2f2ef7e8dcb1006232ccd7e9a5c8ddac65b",
+      "at": "2026-12-19T14:44:45Z"
+    },
+    {
+      "name": "cursor/peer-room-bots-9892",
+      "sha": "3300a0abbae583ca4b0eb95d7ae6f66ae65dbb34",
+      "at": "2026-12-19T14:43:31Z"
+    },
+    {
+      "name": "cursor/merge-main-korean-peersync-bb96",
+      "sha": "6c5e4beccf968bf2946b81c26843851481baf6a6",
+      "at": "2026-12-19T14:22:28Z"
+    },
+    {
+      "name": "cursor/peersync-rooms-3a-3c26",
+      "sha": "91d412a370d24179fa8c418d2bdba11f8c7c6f81",
+      "at": "2026-12-19T14:16:56Z"
+    },
+    {
+      "name": "cursor/korean-locale-1ba8",
+      "sha": "6e47e3d7fae1af22cb08ecdb72b0eabd1f57238e",
+      "at": "2026-12-19T14:11:06Z"
+    },
+    {
+      "name": "cursor/peer-sync-rfc-b6e8",
+      "sha": "d54c14ab4b6aaa1884dd5a7133245da57574cb24",
+      "at": "2026-12-19T13:51:17Z"
+    },
+    {
+      "name": "chore/official-site-botark-space",
+      "sha": "31c89995db28a2cbddf59df1895a05ad01c2ec0d",
+      "at": "2026-12-19T12:10:07Z"
+    },
+    {
+      "name": "qybaihe/fix-166-katex-artifacts",
+      "sha": "6e0e973bebf777dd946b288985b08932e2ca61ec",
+      "at": "2026-12-19T11:00:59Z"
+    },
+    {
+      "name": "qybaihe/fix-169-muse-image-dedup",
+      "sha": "0439f0b8a91a668e7b889b3a6df19d90423bfc37",
+      "at": "2026-12-19T10:42:06Z"
+    },
+    {
+      "name": "qybaihe/fix-167-antigravity-turn2",
+      "sha": "56c0d05382ae03955c79ba9270e5b83692f01d34",
+      "at": "2026-12-19T10:39:10Z"
+    },
+    {
+      "name": "qybaihe/fix-162-muse-quota",
+      "sha": "7030600fce1710f2c297b4464d81c82a83b93393",
+      "at": "2026-12-19T08:12:24Z"
+    },
+    {
+      "name": "qybaihe/perf-round7-rooms",
+      "sha": "9c945b919859d0b8af061cc184ae281de3293620",
+      "at": "2026-12-19T07:42:49Z"
+    },
+    {
+      "name": "qybaihe/fix-gemini-web-401",
+      "sha": "43d507e57bd691e0e9ce0f0702d557659b541823",
+      "at": "2026-12-19T06:08:21Z"
+    },
+    {
+      "name": "chore/linux-ci-icon",
+      "sha": "db6fa6341220645a403e18209f7876e290ae0d60",
+      "at": "2026-12-19T06:06:52Z"
+    },
+    {
+      "name": "chore/ci-e2e",
+      "sha": "c109ae93e20d63bcd33496c9a1635d1a5ce870b9",
+      "at": "2026-12-19T05:29:04Z"
+    },
+    {
+      "name": "fix/test-reliability",
+      "sha": "87af657cb16823ef0f123df4836be9eb3dcfb97d",
+      "at": "2026-12-18T07:55:06Z"
+    },
+    {
+      "name": "fix/protocol-hardening-r2",
+      "sha": "357d09be308f11c8bbf7008f1bbe570567484047",
+      "at": "2026-12-18T07:36:43Z"
+    },
+    {
+      "name": "feat/mobile-create-rooms",
+      "sha": "ddf8287a6db6896092b6e6bb4ebded49b910747f",
+      "at": "2026-12-18T07:26:18Z"
+    },
+    {
+      "name": "chore/release-v0.21.0",
+      "sha": "b08c63b0a1b3347cfbb64563860f8bcfff01d33e",
+      "at": "2026-12-14T08:06:40Z"
+    },
+    {
+      "name": "qybaihe/perf-round5-sync-rooms",
+      "sha": "a3637003ab1678d73f8c6eee41aeb0d8754269ed",
+      "at": "2026-12-14T07:40:24Z"
+    },
+    {
+      "name": "qybaihe/fix-128-room-stall",
+      "sha": "ca62eaca5fe1df6d76169a36d30a77c5a842f34c",
+      "at": "2026-12-14T07:29:09Z"
+    },
+    {
+      "name": "qybaihe/fix-126-history-refresh",
+      "sha": "de677c1166dff803e4c049b83f52c2b505ecee28",
+      "at": "2026-12-14T07:28:35Z"
+    },
+    {
+      "name": "qybaihe/feat-dot-mcp-dispatch",
+      "sha": "273f0e6fadd7708dbe5bfb1100d3937235bc4238",
+      "at": "2026-12-10T07:28:18Z"
+    },
+    {
+      "name": "chore/release-v0.20.0",
+      "sha": "734301119e648e74c7c015d0beebaf7fa9d81909",
+      "at": "2026-12-09T08:49:53Z"
+    },
+    {
+      "name": "perf/workspace-storage-r4",
+      "sha": "8422cb7ff136e87a64b5a6795343c019317c2778",
+      "at": "2026-12-09T08:16:07Z"
+    },
+    {
+      "name": "qybaihe/protocol-audit-r4",
+      "sha": "7d39d972a5ece656a602a246fd04423a75b87cde",
+      "at": "2026-12-09T08:00:59Z"
+    },
+    {
+      "name": "perf/protocol-streaming",
+      "sha": "b3f4e97d931da9f59782dc3996da98d42591bcaf",
+      "at": "2026-12-09T07:56:39Z"
+    },
+    {
+      "name": "qybaihe/protocol-audit-r3",
+      "sha": "e46a09aaf420a1551b74db4de4fc3d9c9259c3ad",
+      "at": "2026-12-09T07:44:09Z"
+    },
+    {
+      "name": "qybaihe/protocol-audit-r2",
+      "sha": "d99abd3b02e3eb1d5229e25e394d50a81b62120d",
+      "at": "2026-12-09T07:26:54Z"
+    },
+    {
+      "name": "perf/renderer-streaming",
+      "sha": "31e7e2dde061ca6fc28cb2d4c6882eaa3e0da3fb",
+      "at": "2026-12-09T07:25:27Z"
+    },
+    {
+      "name": "qybaihe/fix-antigravity-401",
+      "sha": "8c1f34534d2ea8b768a0c72887818ceec1399f54",
+      "at": "2026-12-09T07:11:50Z"
+    },
+    {
+      "name": "qybaihe/protocol-audit",
+      "sha": "f2c9a8087a501e1fab02fce1384655abaec839a1",
+      "at": "2026-12-09T07:03:06Z"
+    },
+    {
+      "name": "qybaihe/feat-mobile-rooms-mcp",
+      "sha": "bab859070c35fe656faab0222d2dc351eeabb692",
+      "at": "2026-12-09T06:57:48Z"
+    },
+    {
+      "name": "perf/main-streaming-io",
+      "sha": "f48498c2c08312cc75c903849412a25fbcacd7c5",
+      "at": "2026-12-09T06:55:33Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/undici-8.14.0",
+      "sha": "b926c4ad5ecd8aecb442a67eb3168ba7baf90e39",
+      "at": "2026-12-09T06:34:37Z"
+    },
+    {
+      "name": "feat/workspace-canvas",
+      "sha": "1f057acbf995225d75d175f4ba27668ae86b7d37",
+      "at": "2026-12-06T13:10:59Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/ws-8.23.1",
+      "sha": "d5acb286bde7beba6ec82e45721f6cd651d36483",
+      "at": "2026-12-01T23:26:12Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/vitest-5.1.2",
+      "sha": "690f62be3a969f31adef3a2d20e8e4931af7829d",
+      "at": "2026-12-01T23:25:37Z"
+    },
+    {
+      "name": "perf/streaming-and-stability",
+      "sha": "9c52fcd579e5816c449f1a10bdf2f04c20a7f915",
+      "at": "2026-11-30T12:28:12Z"
+    },
+    {
+      "name": "feat/portable-package",
+      "sha": "b441869b0390e31fe42a74e30e465ee082a9aa05",
+      "at": "2026-11-30T12:08:30Z"
+    },
+    {
+      "name": "feat/gemini-adapter",
+      "sha": "99d30350d955308c19bf66ebc231e53405e4fd1f",
+      "at": "2026-11-27T08:59:58Z"
+    },
+    {
+      "name": "feat/prompt-slash-library",
+      "sha": "49bfb44b820731313d5d11ee8ad5a51cade0eceb",
+      "at": "2026-11-27T08:51:25Z"
+    },
+    {
+      "name": "feat/search-and-export",
+      "sha": "934ca07a84101026a8ec52eae72978be69d27659",
+      "at": "2026-11-27T08:50:24Z"
+    },
+    {
+      "name": "fix/muse-session-start-quota-and-error-layout",
+      "sha": "fcdc44faf7332c97808175b539f57356d1b0b445",
+      "at": "2026-11-27T05:39:39Z"
+    },
+    {
+      "name": "feat/proxy-latency-check",
+      "sha": "ccee93781562baac4ef62bfbd4ebd6e0487382cf",
+      "at": "2026-11-26T05:09:51Z"
+    },
+    {
+      "name": "feat/cue-hardening",
+      "sha": "2fee3f54198ff98b3fd488aa04acb7bf6aa2e6f2",
+      "at": "2026-11-26T04:25:27Z"
+    },
+    {
+      "name": "feat/ds-bot-native-adapter",
+      "sha": "a743d5b547365ec52dd0487baab451bc46d4ca5d",
+      "at": "2026-11-26T01:38:50Z"
+    },
+    {
+      "name": "feat/hark-workspace-portal",
+      "sha": "675378acd7f426cf10c51eeb3abb4f9e82ae433d",
+      "at": "2026-11-26T01:17:32Z"
+    },
+    {
+      "name": "feat/remote-ds-bot-mcp",
+      "sha": "925c887916a329f9b4423f38f208fc343ee4f5c1",
+      "at": "2026-11-26T00:48:35Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/electron-45.4.1",
+      "sha": "6a351e923b10734709417f4fe37ac95a8b82073c",
+      "at": "2026-11-24T23:07:01Z"
+    },
+    {
+      "name": "dependabot/npm_and_yarn/tailwindcss-4.3.5",
+      "sha": "7c5a1619280ec34a5f2d9d72464d48b0256a5f95",
+      "at": "2026-11-24T23:06:41Z"
+    },
+    {
+      "name": "codex/room-handoff-recovery",
+      "sha": "3ffd4c50388ca3eb974f4c1157a12fa8b4c15fc3",
+      "at": "2026-11-23T13:35:37Z"
+    },
+    {
+      "name": "codex/hark-chat-preview",
+      "sha": "27e15479b23a4d30a9769ec3294b324c3de62b46",
+      "at": "2026-11-23T13:09:18Z"
+    },
+    {
+      "name": "codex/ds-bot-mcp-access",
+      "sha": "eb0f2f6e6d0775c77c79e3f8e783cf16fc64c71e",
+      "at": "2026-11-23T13:09:11Z"
+    },
+    {
+      "name": "codex/native-room-coordination",
+      "sha": "f3a43e9710781a1fc94263c12a4be3f2e26f70ec",
+      "at": "2026-11-23T13:04:48Z"
+    },
+    {
+      "name": "codex/rooms-without-slack",
+      "sha": "f0f556641d914a0eb799c2616847535688e766da",
+      "at": "2026-11-22T07:10:51Z"
+    },
+    {
+      "name": "codex/release-v0-11-0",
+      "sha": "d639356a89851f0619da3d6900abb496f9941fda",
+      "at": "2026-11-22T07:05:06Z"
+    },
+    {
+      "name": "codex/hark-visible-project-sync",
+      "sha": "8e72a2c67eb24d3387525a6704e022b07d639bad",
+      "at": "2026-11-22T07:03:37Z"
+    },
+    {
+      "name": "codex/slack-room-bridge",
+      "sha": "7cb29edd042c6a8317062855541ee76dcfd57723",
+      "at": "2026-11-22T07:01:23Z"
+    },
+    {
+      "name": "codex/workspace-mcp",
+      "sha": "32c1cca44ca3c88c1463027d6dec0c5f71bf2ac2",
+      "at": "2026-11-22T06:58:02Z"
+    },
+    {
+      "name": "codex/collaboration-rooms",
+      "sha": "a39b89ff89b45e34e402bad632dba84cafccd3d3",
+      "at": "2026-11-22T06:56:15Z"
+    },
+    {
+      "name": "codex/hark-projects",
+      "sha": "3f2ada6e761212a81ab5d871715e96fda4e8d206",
+      "at": "2026-11-22T06:55:06Z"
+    },
+    {
+      "name": "codex/fix-workspace-storage-quota",
+      "sha": "7c560de5eb4d8bc2156a61d008303cd30bb9ef7f",
+      "at": "2026-11-22T06:47:13Z"
+    },
+    {
+      "name": "codex/fix-hermes-run-ownership",
+      "sha": "e7b9a2e8299e0bcca10b15c59be356349b9d52f7",
+      "at": "2026-11-22T06:46:27Z"
+    },
+    {
+      "name": "readme-hero-v2",
+      "sha": "763e36981aae66982b9c99647fcc00440d135527",
+      "at": "2026-11-09T14:05:21Z"
+    },
+    {
+      "name": "stability-ci",
+      "sha": "4f5b7878b690478ec7a7fdca2ef75edb55ab5d88",
+      "at": "2026-11-09T11:35:54Z"
+    },
+    {
+      "name": "claude/objective-perlman-b07f28",
+      "sha": "19d2fe13e0bbd6b85139accb6de886db33f4abe9",
+      "at": "2026-11-09T10:05:09Z"
+    }
+  ]
+}

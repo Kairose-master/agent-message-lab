@@ -1,0 +1,54 @@
+{
+  "review_date_kst": "2026-12-20",
+  "target": "https://github.com/Kairose-master/agent-ifc-boundaries/tree/493dce31c14fed94bbc4635a56e5108d44ebc8de",
+  "purpose": "Directed falsification of priority, not an exhaustive or preregistered review.",
+  "selection": "Compare primary statements, assumptions and counterexamples. Retain closest positive matches, known foundations and scope limitations. Searches over numeric strings are secondary. Search result sets change. No negative result establishes priority.",
+  "coverage_limits": [
+    "No complete citation graph",
+    "No comprehensive Scopus, WoS, patents or non-English search",
+    "No proof of first publication date",
+    "Preprints are identified via their source URLs"
+  ],
+  "queries": {
+    "web": {
+      "j1": "\"minimal non-faces\" \"join\" simplicial complexes join decomposition minimal nonfaces disjoint union Stanley-Reisner proof",
+      "j2": "\"minimal nonfaces\" \"join\" simplicial complex decomposable disjoint union family of minimal nonfaces join factors",
+      "j3": "Matroid simplicial complexes \"minimal non-faces\" \"join\" complexes components missing faces join minimal non simplex two complexes vertex sets",
+      "j4": "privacy queries pricing utility maximum information disclosure secrets deterministic channels min-entropy hypergraph policy quantitative information flow g leakage data processing Smith Alvim",
+      "j5": "\"2 × 2 × 2\" \"basic move\" no three-factor interaction formula Aoki Takemura alternating margins contingency tables",
+      "j6": "\"LLM\" \"compositional privacy\" multiagent agent disclosure agentic inference ledger coalition authenticated execution history privacy release mechanism privacy control joint planner",
+      "j7": "\"54,740\" \"192\" Boolean functions triples pairwise independent orthogonal arrays distribution balanced parity",
+      "j8": "Boolean functions \"49,248\" \"164,220\" \"114,972\" privacy placement conflicts cross-site disclosure",
+      "oc2": "OCELOT colluding sinks prior transcript 'min-entropy' workload release batch observer coalition 2606.12341 agent tool declassification",
+      "dc": "knowledge-based policies colluding queriers joint query auditing multi-party inference cumulative information leakage quantitative declassification all outputs authorization",
+      "finite": "privacy optimizing bundle queries maximum utility select subset released queries inference disclosure combinatorial optimal selection private attributes deterministic mapping adversary control inference data publishing",
+      "joina": "\"Extended Nestohedra\" \"Quang Dao\" minimal nonfaces proposition face numbers 2019 arxiv",
+      "aa1": "decentralized distributed inference control privacy information disclosure offline disconnected sites query auditing coordinated history inference leakage multi-agent collusion privacy query answerability allocation",
+      "aa2": "confidentiality constraints distributed views safety inference graph maximal safe disclosure optimal query selection views controlled query evaluation privacy fragmentation minimal violations hypergraph hitting sets",
+      "aa3": "privacy budget spend \"timeout\" \"retry\" reservation idempotency distributed differential privacy exact once failure policy release transactional system ledger",
+      "aa4": "\"collusion\" agent private LLM inference budget release compiler multi recipient composition information flow control release authorization distributed offline privacy",
+      "aa5": "\"declassification\" \"agent\" agent message provenance runtime release history approver cryptographic approvals sink policy agent labels disclosure information control 2026",
+      "aa6": "dynamic inference control database \"history\" colluding users queries inference control auditor distributed inference confidentiality inference system users collaborating",
+      "sw1": "\"balanced\" \"cycle\" directed graph decomposition into edge-disjoint directed cycles Eulerian directed graph circulation flow decomposition theorem directed cycle MIT lecture",
+      "sw2": "\"information flow\" scheduler deterministic information leakage hidden visible choice channel adversarial garbling Alvim leakage game visible hidden operators leakage switching privacy",
+      "sw3": "fairness sensitive attributes demographic parity kernel directed cycle decomposition contingency tables switching independent subgraph binary secrets information disclosure policy selection independent",
+      "sw4": "\"selection-channel leakage\" selector invariance agent disclosure secret-dependent switching balanced authorization channel graph synthesis information leakage selection private multi agent workflows",
+      "sw5": "secret dependent scheduler quantitative information flow hidden choice visible channels privacy choice selection dependence channel multiplexing flow leakage hidden inputs",
+      "lx1": "information disclosure \"message\" \"sender\" individually independent jointly synergy XOR information privacy multi-agent information leakage routing metadata sender anonymity unlinkability communication",
+      "lx2": "\"15,360\" \"618,240\" agent disclosure secret sender selection privacy Boolean function channels authorized message routing hypergraph",
+      "lx3": "\"6,336\" \"10,176\" \"15,360\" leakage parity functions routing selection quantitative information flow",
+      "lx4": "information theory original Williams Beer nonnegative decomposition multivariate information pure synergy XOR arxiv information only joint source",
+      "lx5": "selection channel visible origin sender agent confidentiality output-dependent choice controlled release policy metadata scheduling source identity leakage secure compilation secret deterministic selection"
+    },
+    "arxiv_full_text": {
+      "l1": "privacy control compositional inference disclosure multi-agent LLM collaboration collusion",
+      "l2": "min entropy knowledge enforcement query release posterior knowledge threshold leakage channels",
+      "l3": "authorization selection disclosure LLM-agent scope-bound release recipient accumulated ledger private communication",
+      "l4": "invariant confluence minimal conflicts denial constraints hypergraph independent coordination avoidance",
+      "l5": "\"minimal non-faces\" join simplicial complexes disjoint union",
+      "l6": "\"agent\" \"disclosure\" \"joint observation\" LLM release planning",
+      "l7": "\"54,740\" \"192\" triple binary functions parity margins 2x2x2",
+      "l8": "\"164,220\" \"576\" privacy layouts agent disclosure"
+    }
+  }
+}
