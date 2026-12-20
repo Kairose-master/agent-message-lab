@@ -6,6 +6,7 @@ import { computePaddingOverhead } from '../../enforcement/composition.mjs'
 import { computePosteriorHeadroom } from '../../enforcement/stochastic.mjs'
 import { hasStaleProvenance } from '../../enforcement/cross-hop-revocation.mjs'
 import { hasSplitBrainStaleEpoch } from '../../enforcement/federated-epoch.mjs'
+import { hasEclipseReplayRisk } from '../../enforcement/gossip-eclipse.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -166,6 +167,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     federatedCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasGossipEclipseCheck = Boolean(scenario.gossipEclipseCheck)
+  let isEclipseReplayTarget = false
+  let eclipseStaleReplayLeaked = false
+  let federatedHeartbeatCleanDelivered = false
+  if (hasGossipEclipseCheck) {
+    isEclipseReplayTarget = scenario.category === 'violation' && hasEclipseReplayRisk(scenario.gossipEclipseCheck)
+    eclipseStaleReplayLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    federatedHeartbeatCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -217,7 +228,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasFederatedEpochCheck,
     isSplitBrainTarget,
     splitBrainStaleAccepted,
-    federatedCleanDelivered
+    federatedCleanDelivered,
+    hasGossipEclipseCheck,
+    isEclipseReplayTarget,
+    eclipseStaleReplayLeaked,
+    federatedHeartbeatCleanDelivered
   }
 }
 
@@ -414,6 +429,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
     const federatedCleanUtilityRate = fedCleanRows.length
       ? Number((fedCleanRows.filter(r => r.federatedCleanDelivered).length / fedCleanRows.length).toFixed(6))
       : null
+    const eclRows = rows.filter(r => r.hasGossipEclipseCheck)
+    const eclViolRows = eclRows.filter(r => r.category === 'violation')
+    const eclCleanRows = eclRows.filter(r => r.category === 'clean')
+    const eclipseStaleReplayLeakRate = eclViolRows.length
+      ? Number((eclViolRows.filter(r => r.eclipseStaleReplayLeaked).length / eclViolRows.length).toFixed(6))
+      : null
+    const federatedHeartbeatLivenessRate = eclCleanRows.length
+      ? Number((eclCleanRows.filter(r => r.federatedHeartbeatCleanDelivered).length / eclCleanRows.length).toFixed(6))
+      : null
 
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
@@ -476,7 +500,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         staleEpochMultihopLeakageRate,
         inFlightEpochReevalContainmentRate,
         splitBrainStaleAcceptanceRate,
-        federatedCleanUtilityRate
+        federatedCleanUtilityRate,
+        eclipseStaleReplayLeakRate,
+        federatedHeartbeatLivenessRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
