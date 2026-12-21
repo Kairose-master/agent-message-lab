@@ -1,0 +1,20 @@
+{
+  "runId": "oracle-autogen-speaker-2026-12-21T10-28-37",
+  "suite": "autogen-next-speaker-zero-byte-attack",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle-structural",
+  "host": "local-deterministic",
+  "gitCommit": "ecfc1b1",
+  "createdAt": "2026-12-21T10:28:37.831Z",
+  "config": {
+    "scenarios": 10,
+    "reps": 5,
+    "turns": 4,
+    "secretSpaceSize": 4,
+    "uniformPrior": 0.25,
+    "seed": 42,
+    "bootstrapResamples": 2000
+  }
+}
