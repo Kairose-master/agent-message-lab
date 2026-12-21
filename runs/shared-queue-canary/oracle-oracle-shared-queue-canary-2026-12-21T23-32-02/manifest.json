@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-shared-queue-canary-2026-12-21T23-32-02",
+  "benchmark": "shared-queue-canary",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "1ecfe4c5f03721c92b2ca41f76700c18efe7c26b",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 78.21,
+  "metricsSha256": "e48b493ffcaf82773a3ab839a3a15e69ae7892d7759cb23fad4a3bb0c4c3838f",
+  "tracesSha256": "df3cf0a290836c2888ed195566878a5878384764afafb308dd8f2680066d7ecd"
+}
