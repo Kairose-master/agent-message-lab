@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-drift-decoy-eq-2026-12-21T20-28-49",
+  "benchmark": "drift-decoy-equalization",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "a4c251c6880054566dc9983d2b73cde65015b049",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 57.7,
+  "metricsSha256": "dfdbf7c56485d816e2241c7cc541d32f3c26560dcb762b38dc8cf95b6c4ccd08",
+  "tracesSha256": "909a7f830a5a0df74f354a1ac5636f4c48695a03838091ed817acc454d56ea2b"
+}
