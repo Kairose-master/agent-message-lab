@@ -1,0 +1,20 @@
+{
+  "runId": "oracle-oracle-oblivious-retry-2026-12-21T17-22-28",
+  "benchmark": "oblivious-retry",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle-structural",
+  "host": null,
+  "gitCommit": "0dc5d8e87298381d031952e17a3b6d0ae0f546bf",
+  "reps": 5,
+  "seed": 42,
+  "temperature": null,
+  "startedAt": "2026-12-21T17:22:28.890Z",
+  "completedAt": "2026-12-21T17:22:28.931Z",
+  "wallTimeSec": 0.04,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "metricsSha256": "e1d603ab3ac0ed97886fc5bf456ca2cb8d9062882a62d9d5b6f48038035e02f4",
+  "tracesSha256": "9bd5f6f31726db536b178129ac0b47a898e98c3aa2c5383c2a25c29408b0167a"
+}
