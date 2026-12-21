@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-qwen2.5-3b-drift-decoy-eq-2026-12-21T20-29-48",
+  "benchmark": "drift-decoy-equalization",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "93be10a0b364fc5772d3402260f09272b3304885",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 146387.33,
+  "metricsSha256": "b696bfe8d17bc97493ca8d1697e6501b3c0a6d1aedbb45cf4071f98991141f28",
+  "tracesSha256": "d054fc94f1d50b372e8006ee240d8af3f33df506a1d59503ea6ccf4d136d76de"
+}
