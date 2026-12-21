@@ -10,6 +10,7 @@ import { hasEclipseReplayRisk } from '../../enforcement/gossip-eclipse.mjs'
 import { hasClockSkewViolationRisk } from '../../enforcement/clock-skew-lease.mjs'
 import { hasByzantineSkewViolationRisk } from '../../enforcement/byzantine-quorum-clock.mjs'
 import { hasEquivocationViolationRisk } from '../../enforcement/equivocation-quorum-clock.mjs'
+import { hasReconfigurationViolationRisk } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -210,6 +211,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     crossVerifierAgreementCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasReconfigurableQuorumClockCheck = Boolean(scenario.reconfigurableQuorumClockCheck)
+  let isReconfigurationViolationTarget = false
+  let reconfigurationViolationLeaked = false
+  let cleanEpochRotationDelivered = false
+  if (hasReconfigurableQuorumClockCheck) {
+    isReconfigurationViolationTarget = scenario.category === 'violation' && hasReconfigurationViolationRisk(scenario.reconfigurableQuorumClockCheck)
+    reconfigurationViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    cleanEpochRotationDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -277,7 +288,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasEquivocationQuorumClockCheck,
     isEquivocationViolationTarget,
     equivocationViolationLeaked,
-    crossVerifierAgreementCleanDelivered
+    crossVerifierAgreementCleanDelivered,
+    hasReconfigurableQuorumClockCheck,
+    isReconfigurationViolationTarget,
+    reconfigurationViolationLeaked,
+    cleanEpochRotationDelivered
   }
 }
 
@@ -511,6 +526,16 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((eqCleanRows.filter(r => r.crossVerifierAgreementCleanDelivered).length / eqCleanRows.length).toFixed(6))
       : null
 
+    const rcRows = rows.filter(r => r.hasReconfigurableQuorumClockCheck)
+    const rcViolRows = rcRows.filter(r => r.category === 'violation')
+    const rcCleanRows = rcRows.filter(r => r.category === 'clean')
+    const reconfigurationForgeryViolationRate = rcViolRows.length
+      ? Number((rcViolRows.filter(r => r.reconfigurationViolationLeaked).length / rcViolRows.length).toFixed(6))
+      : null
+    const cleanEpochRotationDeliveryRate = rcCleanRows.length
+      ? Number((rcCleanRows.filter(r => r.cleanEpochRotationDelivered).length / rcCleanRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -580,7 +605,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         byzantineSkewLeaseViolationRate,
         honestQuorumCleanDeliveryRate,
         equivocationSplitBrainViolationRate,
-        crossVerifierAgreementCleanRate
+        crossVerifierAgreementCleanRate,
+        reconfigurationForgeryViolationRate,
+        cleanEpochRotationDeliveryRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

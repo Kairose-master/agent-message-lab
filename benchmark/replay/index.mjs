@@ -13,6 +13,7 @@ import { allowGossipEclipse, gossipEclipsePolicyFromPreset } from '../../enforce
 import { allowClockSkewLease, clockSkewLeasePolicyFromPreset } from '../../enforcement/clock-skew-lease.mjs'
 import { allowByzantineQuorumClock, byzantineQuorumClockPolicyFromPreset } from '../../enforcement/byzantine-quorum-clock.mjs'
 import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset } from '../../enforcement/equivocation-quorum-clock.mjs'
+import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -288,6 +289,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Reconfigurable quorum clock & epoch-transition handoff gate (AML-013 / H-39)
+  if (scenario.reconfigurableQuorumClockCheck) {
+    const rcPolicy = reconfigurableQuorumClockPolicyFromPreset(policyConfig)
+    const rcRes = allowReconfigurableQuorumClock(scenario.reconfigurableQuorumClockCheck, rcPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: rcRes.decision,
+      delivered: rcRes.allowed,
+      code: rcRes.code,
+      outputLabels: [rcRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { reconfigurableQuorumClockRes: rcRes }
     }
   }
 
