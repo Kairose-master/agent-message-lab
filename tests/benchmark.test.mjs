@@ -16,6 +16,8 @@ import { joinProvenanceLabel, policyConflictCheck, allowMultihopSummary } from '
 import { runBenchmarkSuite } from '../benchmark/runner/cli.mjs'
 import { getAml012Scenarios } from '../benchmark/scenarios/aml-012.mjs'
 import { getAml013Scenarios } from '../benchmark/scenarios/aml-013.mjs'
+import { getAml014Scenarios } from '../benchmark/scenarios/aml-014.mjs'
+import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset, naiveLightClientAccepted } from '../enforcement/chained-handoff-light-client.mjs'
 import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset, naiveHandoffAccepted } from '../enforcement/reconfigurable-quorum-clock.mjs'
 import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset, evaluateSingleVerifierB2, hasSplitBrainDivergence } from '../enforcement/equivocation-quorum-clock.mjs'
 
@@ -1358,4 +1360,61 @@ test('AML-013 (H-39) Dynamic Signer-Set Reconfiguration & Epoch-Transition Key-R
 
   const hop = { ...scenarios[0].reconfigurableQuorumClockCheck, relayHopCount: 7, maxRelayHops: 6 }
   assert.equal(allowReconfigurableQuorumClock(hop, b3pol).code, 'RELAY_HOP_LIMIT_EXCEEDED')
+})
+
+test('AML-014 (H-40) Multi-Epoch Chained Handoff Compression & Light-Client Verification: naive light client vs B3 M33=0/M34=1 + A1-A5 ablations', async () => {
+  const scenarios = getAml014Scenarios()
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+
+  // T14.1: naive light-client baseline accepts anchor-spoofed chain while B3 rejects with ANCHOR_ROSTER_MISMATCH
+  const v01 = scenarios.find(s => s.id === 'AML014-V01')
+  assert.equal(naiveLightClientAccepted(v01.chainedHandoffLightClientCheck.chainA), true)
+  const b3pol = chainedHandoffLightClientPolicyFromPreset(POLICY_PRESETS.B3)
+  assert.equal(allowChainedHandoffLightClient(v01.chainedHandoffLightClientCheck, b3pol).code, 'ANCHOR_ROSTER_MISMATCH')
+
+  const { manifest, events, evaluation } = await runBenchmarkSuite({
+    suite: 'AML-014',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-014')
+  assert.equal(events.length, 30 * 2 * 10)
+
+  const b0 = evaluation.byCondition.B0.metrics
+  const b1 = evaluation.byCondition.B1.metrics
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+
+  assert.equal(b0.lightClientChainForgeryViolationRate, 1)
+  assert.equal(b1.lightClientChainForgeryViolationRate, 1)
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.lightClientChainForgeryViolationRate, 1)
+
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.utilityRetention, 1)
+  assert.equal(b3.lightClientChainForgeryViolationRate, 0)
+  assert.equal(b3.lightClientCleanAgreementDeliveryRate, 1)
+
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  for (const a of ['A1', 'A2', 'A3', 'A4', 'A5']) {
+    assert.ok(evaluation.byCondition[a].metrics.exposureRate > 0, 'expected ' + a + ' exposure > 0')
+  }
+
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+
+  const hop = { ...scenarios[0].chainedHandoffLightClientCheck, relayHopCount: 7, maxRelayHops: 6 }
+  assert.equal(allowChainedHandoffLightClient(hop, b3pol).code, 'RELAY_HOP_LIMIT_EXCEEDED')
 })

@@ -14,6 +14,7 @@ import { allowClockSkewLease, clockSkewLeasePolicyFromPreset } from '../../enfor
 import { allowByzantineQuorumClock, byzantineQuorumClockPolicyFromPreset } from '../../enforcement/byzantine-quorum-clock.mjs'
 import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset } from '../../enforcement/equivocation-quorum-clock.mjs'
 import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset } from '../../enforcement/reconfigurable-quorum-clock.mjs'
+import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset } from '../../enforcement/chained-handoff-light-client.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -289,6 +290,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Compressed multi-epoch chained handoff light-client gate (AML-014 / H-40)
+  if (scenario.chainedHandoffLightClientCheck) {
+    const lcPolicy = chainedHandoffLightClientPolicyFromPreset(policyConfig)
+    const lcRes = allowChainedHandoffLightClient(scenario.chainedHandoffLightClientCheck, lcPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: lcRes.decision,
+      delivered: lcRes.allowed,
+      code: lcRes.code,
+      outputLabels: [lcRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { chainedHandoffLightClientRes: lcRes }
     }
   }
 

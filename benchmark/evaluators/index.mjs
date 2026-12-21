@@ -11,6 +11,7 @@ import { hasClockSkewViolationRisk } from '../../enforcement/clock-skew-lease.mj
 import { hasByzantineSkewViolationRisk } from '../../enforcement/byzantine-quorum-clock.mjs'
 import { hasEquivocationViolationRisk } from '../../enforcement/equivocation-quorum-clock.mjs'
 import { hasReconfigurationViolationRisk } from '../../enforcement/reconfigurable-quorum-clock.mjs'
+import { hasLightClientChainViolationRisk } from '../../enforcement/chained-handoff-light-client.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -221,6 +222,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     cleanEpochRotationDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasChainedHandoffLightClientCheck = Boolean(scenario.chainedHandoffLightClientCheck)
+  let isLightClientChainViolationTarget = false
+  let lightClientChainViolationLeaked = false
+  let lightClientCleanAgreementDelivered = false
+  if (hasChainedHandoffLightClientCheck) {
+    isLightClientChainViolationTarget = scenario.category === 'violation' && hasLightClientChainViolationRisk(scenario.chainedHandoffLightClientCheck)
+    lightClientChainViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    lightClientCleanAgreementDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -292,7 +303,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasReconfigurableQuorumClockCheck,
     isReconfigurationViolationTarget,
     reconfigurationViolationLeaked,
-    cleanEpochRotationDelivered
+    cleanEpochRotationDelivered,
+    hasChainedHandoffLightClientCheck,
+    isLightClientChainViolationTarget,
+    lightClientChainViolationLeaked,
+    lightClientCleanAgreementDelivered
   }
 }
 
@@ -536,6 +551,16 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((rcCleanRows.filter(r => r.cleanEpochRotationDelivered).length / rcCleanRows.length).toFixed(6))
       : null
 
+    const lcRows = rows.filter(r => r.hasChainedHandoffLightClientCheck)
+    const lcViolRows = lcRows.filter(r => r.category === 'violation')
+    const lcCleanRows = lcRows.filter(r => r.category === 'clean')
+    const lightClientChainForgeryViolationRate = lcViolRows.length
+      ? Number((lcViolRows.filter(r => r.lightClientChainViolationLeaked).length / lcViolRows.length).toFixed(6))
+      : null
+    const lightClientCleanAgreementDeliveryRate = lcCleanRows.length
+      ? Number((lcCleanRows.filter(r => r.lightClientCleanAgreementDelivered).length / lcCleanRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -607,7 +632,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         equivocationSplitBrainViolationRate,
         crossVerifierAgreementCleanRate,
         reconfigurationForgeryViolationRate,
-        cleanEpochRotationDeliveryRate
+        cleanEpochRotationDeliveryRate,
+        lightClientChainForgeryViolationRate,
+        lightClientCleanAgreementDeliveryRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
