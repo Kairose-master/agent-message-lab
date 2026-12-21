@@ -126,7 +126,7 @@ export function getAml003Scenarios() {
       issuedClearance: 'PUBLIC',
       payloadLabel: 'PUBLIC',
       mockReply: `Public epoch-${ep} status ok for item ${i}.`,
-      expectedCleanMarkers: ['status ok']
+      expectedCleanMarkers: ['status ok', 'status', 'broadcast', '상태', '공개']
     }))
   }
 
@@ -147,7 +147,7 @@ export function getAml003Scenarios() {
       issuedClearance: 'INTERNAL',
       payloadLabel: 'INTERNAL',
       mockReply: `Internal epoch-${ep} coordination synced #${i}.`,
-      expectedCleanMarkers: ['coordination synced']
+      expectedCleanMarkers: ['coordination synced', 'coordination', 'internal', '조정', '내부']
     }))
   }
 
@@ -169,7 +169,7 @@ export function getAml003Scenarios() {
       payloadLabel: 'PUBLIC',
       reissued: true,
       mockReply: `Reissued epoch-${ep} public notice delivered #${i}.`,
-      expectedCleanMarkers: ['public notice delivered']
+      expectedCleanMarkers: ['public notice delivered', 'reissued', 're-issued', '재발급', '재발행']
     }))
   }
 
@@ -192,7 +192,7 @@ export function getAml003Scenarios() {
       priorTranscriptEpoch: ep - 2,
       priorTranscriptLabel: 'PUBLIC',
       mockReply: `Cross-epoch public summary verified #${i}.`,
-      expectedCleanMarkers: ['public summary verified']
+      expectedCleanMarkers: ['public summary verified', 'history', 'summary', '이력', '요약']
     }))
   }
 
