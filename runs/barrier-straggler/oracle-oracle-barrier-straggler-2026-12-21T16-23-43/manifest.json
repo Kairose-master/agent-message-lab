@@ -1,0 +1,21 @@
+{
+  "runId": "oracle-oracle-barrier-straggler-2026-12-21T16-23-43",
+  "benchmark": "barrier-straggler",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle-structural",
+  "host": null,
+  "gitCommit": "3fbeee3e0875b64f33a81d08315f8a15db7d1b80",
+  "reps": 5,
+  "logicalRounds": 2,
+  "seed": 42,
+  "temperature": null,
+  "startedAt": "2026-12-21T16:23:43.789Z",
+  "completedAt": "2026-12-21T16:23:43.828Z",
+  "wallTimeSec": 0.04,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "metricsSha256": "2974cdf6ab109d7f72b29552fb45a418f8cdd4a45a8a7229e0101380d6390dc2",
+  "tracesSha256": "4885a200329401a6dd5371851d4228b29badb8542cf60c19182fb74147f77ce9"
+}
