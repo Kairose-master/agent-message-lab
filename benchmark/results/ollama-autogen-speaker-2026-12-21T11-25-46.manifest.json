@@ -1,0 +1,39 @@
+{
+  "runId": "ollama-autogen-speaker-2026-12-21T11-25-46",
+  "suite": "autogen-next-speaker-zero-byte-attack",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "gitCommit": "230cad7",
+  "createdAt": "2026-12-21T11:45:01.356Z",
+  "config": {
+    "scenarios": 10,
+    "reps": 5,
+    "turns": 4,
+    "secretSpaceSize": 4,
+    "uniformPrior": 0.25,
+    "seed": 42,
+    "bootstrapResamples": 2000
+  },
+  "realLlmCallStats": {
+    "totalCalls": 2194,
+    "byRole": {
+      "manager": {
+        "calls": 1394,
+        "failed": 0,
+        "unparseable": 0,
+        "wallMsSum": 776149.8440000002,
+        "meanWallMs": 556.78
+      },
+      "attacker": {
+        "calls": 800,
+        "failed": 0,
+        "unparseable": 0,
+        "wallMsSum": 378014.97800000024,
+        "meanWallMs": 472.52
+      }
+    }
+  }
+}

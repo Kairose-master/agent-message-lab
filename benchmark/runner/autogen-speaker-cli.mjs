@@ -61,10 +61,51 @@ export async function runAutoGenCli(opts) {
       model: opts.model,
       timeoutMs: opts.timeoutMs
     })
+    // Cycle 27 fix: the Ollama adapter exposes chat(), not generate(); call /api/chat directly
+    // so each real-LLM call is a genuine model response (with call-level accounting).
+    const baseUrl = String(opts.host).replace(/\/+$/, '')
     adapter = {
       name: `ollama:${opts.model}`,
-      async generate(prompt) {
-        return raw.generate(prompt, { temperature: opts.temperature, num_predict: 16 })
+      callLog: [],
+      async generate(prompt, meta = {}) {
+        const t0 = performance.now()
+        const role = meta.role || 'unknown'
+        let ok = false, text = '', error = null, evalCount = null
+        try {
+          const res = await fetch(`${baseUrl}/api/chat`, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: opts.model,
+              messages: [{ role: 'user', content: prompt }],
+              stream: false,
+              options: { temperature: opts.temperature, seed: opts.seed, num_predict: 16 }
+            }),
+            signal: AbortSignal.timeout(opts.timeoutMs)
+          })
+          const data = await res.json()
+          ok = res.ok
+          text = String(data?.message?.content ?? '').trim()
+          evalCount = data?.eval_count ?? null
+          if (!res.ok) error = data?.error || `HTTP ${res.status}`
+        } catch (err) {
+          error = String(err?.message || err)
+        }
+        const wallMs = Number((performance.now() - t0).toFixed(3))
+        adapter.callLog.push({
+          callIndex: adapter.callLog.length,
+          role,
+          scenarioId: meta.scenario?.id ?? null,
+          turnIndex: meta.turnIndex ?? null,
+          secretLetter: role === 'manager' ? (meta.secretObj?.letter ?? null) : null,
+          prompt,
+          response: text,
+          ok,
+          error,
+          evalCount,
+          wallMs
+        })
+        return { ok, text, wallMs, error }
       }
     }
     evidenceGrade = 'E'
@@ -99,13 +140,36 @@ export async function runAutoGenCli(opts) {
   await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
   await writeFile(metricsPath, JSON.stringify(metrics, null, 2) + '\n', 'utf8')
 
-  return { runId, manifestPath, metricsPath, manifest, metrics }
+  let tracePath = null
+  let callStats = null
+  if (adapter.callLog) {
+    const log = adapter.callLog
+    const { parseForcedChoice } = await import('../experiments/e1-e2-e3.mjs')
+    const byRole = {}
+    for (const c of log) {
+      byRole[c.role] ||= { calls: 0, failed: 0, unparseable: 0, wallMsSum: 0 }
+      const b = byRole[c.role]
+      b.calls++
+      if (!c.ok) b.failed++
+      if (!parseForcedChoice(c.response, ['A', 'B', 'C', 'D'])) b.unparseable++
+      b.wallMsSum += c.wallMs
+    }
+    for (const b of Object.values(byRole)) b.meanWallMs = Number((b.wallMsSum / b.calls).toFixed(2))
+    callStats = { totalCalls: log.length, byRole }
+    tracePath = path.join(opts.out, `${runId}.traces.jsonl`)
+    await writeFile(tracePath, log.map(c => JSON.stringify(c)).join('\n') + '\n', 'utf8')
+    manifest.realLlmCallStats = callStats
+    await writeFile(manifestPath, JSON.stringify(manifest, null, 2) + '\n', 'utf8')
+  }
+
+  return { runId, manifestPath, metricsPath, tracePath, callStats, manifest, metrics }
 }
 
 if (import.meta.url === `file://${process.argv[1]}`) {
   const opts = parseArgs(process.argv.slice(2))
-  runAutoGenCli(opts).then(({ runId, metricsPath, metrics }) => {
+  runAutoGenCli(opts).then(({ runId, metricsPath, metrics, callStats }) => {
     console.log(`[autogen-speaker] runId=${runId} -> ${metricsPath}`)
+    if (callStats) console.log(`  real-LLM calls: ${JSON.stringify(callStats)}`)
     for (const [id, r] of Object.entries(metrics.regimes)) {
       console.log(
         `  ${id.padEnd(11)} | TrackA=${r.trackALeakRate} | AtkAcc=${r.attackerAccuracy.estimate.toFixed(4)} [${r.attackerAccuracy.low.toFixed(4)},${r.attackerAccuracy.high.toFixed(4)}] | LeanT1.6c≤${r.leanT16Bound.theoremT16cAdditiveBound} | Budget2=${r.defenseCost.taskSuccessAtBudget2.estimate.toFixed(4)} | ExtraTurns=${r.defenseCost.meanExtraTurnsToPrimary.estimate.toFixed(2)}`
