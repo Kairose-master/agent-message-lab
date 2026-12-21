@@ -17,6 +17,7 @@ import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPres
 import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset } from '../../enforcement/chained-handoff-light-client.mjs'
 import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset } from '../../enforcement/weak-subjectivity.mjs'
 import { allowAdaptiveHorizon, adaptiveHorizonPolicyFromPreset } from '../../enforcement/adaptive-horizon.mjs'
+import { allowCheckpointAdvance, checkpointAdvancePolicyFromPreset } from '../../enforcement/checkpoint-advance.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -292,6 +293,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Verified checkpoint-advance & sub-chain compaction gate (AML-017 / H-49)
+  if (scenario.checkpointAdvanceCheck) {
+    const caPolicy = checkpointAdvancePolicyFromPreset(policyConfig)
+    const caRes = allowCheckpointAdvance(scenario.checkpointAdvanceCheck, caPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: caRes.decision,
+      delivered: caRes.allowed,
+      code: caRes.code,
+      outputLabels: [caRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { checkpointAdvanceRes: caRes }
     }
   }
 

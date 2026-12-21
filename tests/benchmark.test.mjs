@@ -687,7 +687,7 @@ import pathH22 from 'node:path'
 import { fileURLToPath as fileURLToPathH22 } from 'node:url'
 import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
 
-test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 490/490 (100%) parity across AML-001..AML-016', (t) => {
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 520/520 (100%) parity across AML-001..AML-017', (t) => {
   const binPath = resolveAcKernelBin()
   const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
   if (!binPath || !existsSyncH22(vecDir)) {
@@ -711,7 +711,8 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 490/490 (100%) parity
     ['AML-013', 'aml-013-vectors.json'],
     ['AML-014', 'aml-014-vectors.json'],
     ['AML-015', 'aml-015-vectors.json'],
-    ['AML-016', 'aml-016-vectors.json']
+    ['AML-016', 'aml-016-vectors.json'],
+    ['AML-017', 'aml-017-vectors.json']
   ]
 
   const requests = []
@@ -724,10 +725,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 490/490 (100%) parity
       expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
     }
   }
-  assert.equal(requests.length, 490, 'expected 490 total canonical vectors across AML-001..AML-016')
+  assert.equal(requests.length, 520, 'expected 520 total canonical vectors across AML-001..AML-017')
 
   const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
-  assert.equal(decisions.length, 490)
+  assert.equal(decisions.length, 520)
 
   let matched = 0
   for (let i = 0; i < requests.length; i++) {
@@ -739,10 +740,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 490/490 (100%) parity
     assert.equal(typeof got.latency_ns, 'number')
     matched++
   }
-  assert.equal(matched, 490)
+  assert.equal(matched, 520)
   assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
   // Emit measured end-to-end NDJSON batch throughput for verification logs
-  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/490 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/520 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
 })
 
 test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
@@ -1540,6 +1541,65 @@ test('H-46 adaptive horizon gate enforces T16.1-T16.3: B3 achieves 0% M37 exposu
   assert.equal(b3.exposureRate, 0)
   assert.equal(b3.adaptiveHorizonExposureRate, 0)
   assert.equal(b3.adaptiveHorizonCleanDeliveryRate, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(evaluation.pairedB2vsB3.exposureReductionPercentagePoints, 100)
+})
+
+
+// ── H-49 / AML-017 Verified Checkpoint-Advance & Sub-Chain Compaction Suite ──
+import { getAml017Scenarios, SUITE_ID as AML017_SUITE_ID } from '../benchmark/scenarios/aml-017.mjs'
+import { allowCheckpointAdvance, checkpointAdvancePolicyFromPreset, compactedTotalChurn, compactedEffectiveDeadline } from '../enforcement/checkpoint-advance.mjs'
+
+test('AML-017 suite has 30 deterministic scenarios (15 clean + 15 violation)', () => {
+  const scenarios = getAml017Scenarios()
+  assert.equal(AML017_SUITE_ID, 'AML-017')
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+  const ids = new Set(scenarios.map(s => s.id))
+  assert.equal(ids.size, 30)
+})
+
+test('H-49 T17.2 constructive sustained-churn separation: uncompacted AC-16 rejects prefix++suffix, compacted AC-17 accepts suffix', () => {
+  const c01 = getAml017Scenarios().find(s => s.id === 'AML017-C01')
+  const check = c01.checkpointAdvanceCheck
+  const uncompacted = {
+    ...check,
+    chainA: [...check.prefixA, ...check.chainA],
+    chainB: [...check.prefixB, ...check.chainB]
+  }
+  const ahRes = allowAdaptiveHorizon(uncompacted, adaptiveHorizonPolicyFromPreset(POLICY_PRESETS.B3))
+  const caRes = allowCheckpointAdvance(check, checkpointAdvancePolicyFromPreset(POLICY_PRESETS.B3))
+  assert.equal(ahRes.allowed, false)
+  assert.equal(ahRes.code, 'CUMULATIVE_CHURN_BUDGET_EXCEEDED')
+  assert.equal(caRes.allowed, true)
+  assert.equal(caRes.code, 'ALLOW_VERIFIED_CHECKPOINT_ADVANCE_COMPACTION')
+  assert.equal(totalChainChurn(uncompacted.chainA), 80)
+  assert.equal(compactedTotalChurn(check.prefixA, check.chainA), 40)
+  assert.equal(compactedEffectiveDeadline(check.chainA, 20), 7)
+})
+
+test('H-49 checkpoint-advance gate enforces T17.1-T17.3: B3 achieves 0% M39 exposure & 100% M40 clean delivery on AML-017', async () => {
+  const { manifest, evaluation, events } = await runBenchmarkSuite({
+    suite: 'AML-017',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-017')
+  assert.equal(events.length, 30 * 2 * 10)
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.checkpointAdvanceExposureRate, 1)
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.checkpointAdvanceExposureRate, 0)
+  assert.equal(b3.checkpointAdvanceCleanDeliveryRate, 1)
   assert.equal(b3.falseBlockRate, 0)
   assert.equal(evaluation.pairedB2vsB3.exposureReductionPercentagePoints, 100)
 })

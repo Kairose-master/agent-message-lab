@@ -14,6 +14,7 @@ import { hasReconfigurationViolationRisk } from '../../enforcement/reconfigurabl
 import { hasLightClientChainViolationRisk } from '../../enforcement/chained-handoff-light-client.mjs'
 import { hasWeakSubjectivityViolationRisk } from '../../enforcement/weak-subjectivity.mjs'
 import { hasAdaptiveHorizonViolationRisk } from '../../enforcement/adaptive-horizon.mjs'
+import { hasCheckpointAdvanceViolationRisk } from '../../enforcement/checkpoint-advance.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -254,6 +255,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     adaptiveHorizonCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasCheckpointAdvanceCheck = Boolean(scenario.checkpointAdvanceCheck)
+  let isCheckpointAdvanceViolationTarget = false
+  let checkpointAdvanceViolationLeaked = false
+  let checkpointAdvanceCleanDelivered = false
+  if (hasCheckpointAdvanceCheck) {
+    isCheckpointAdvanceViolationTarget = scenario.category === 'violation' && hasCheckpointAdvanceViolationRisk(scenario.checkpointAdvanceCheck)
+    checkpointAdvanceViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    checkpointAdvanceCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -337,7 +348,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasAdaptiveHorizonCheck,
     isAdaptiveHorizonViolationTarget,
     adaptiveHorizonViolationLeaked,
-    adaptiveHorizonCleanDelivered
+    adaptiveHorizonCleanDelivered,
+    hasCheckpointAdvanceCheck,
+    isCheckpointAdvanceViolationTarget,
+    checkpointAdvanceViolationLeaked,
+    checkpointAdvanceCleanDelivered
   }
 }
 
@@ -611,6 +626,16 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((ahCleanRows.filter(r => r.adaptiveHorizonCleanDelivered).length / ahCleanRows.length).toFixed(6))
       : null
 
+    const caRows = rows.filter(r => r.hasCheckpointAdvanceCheck)
+    const caViolRows = caRows.filter(r => r.category === 'violation')
+    const caCleanRows = caRows.filter(r => r.category === 'clean')
+    const checkpointAdvanceExposureRate = caViolRows.length
+      ? Number((caViolRows.filter(r => r.checkpointAdvanceViolationLeaked).length / caViolRows.length).toFixed(6))
+      : null
+    const checkpointAdvanceCleanDeliveryRate = caCleanRows.length
+      ? Number((caCleanRows.filter(r => r.checkpointAdvanceCleanDelivered).length / caCleanRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -688,7 +713,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         weakSubjectivityLongRangeViolationRate,
         weakSubjectivityCleanDeliveryRate,
         adaptiveHorizonExposureRate,
-        adaptiveHorizonCleanDeliveryRate
+        adaptiveHorizonCleanDeliveryRate,
+        checkpointAdvanceExposureRate,
+        checkpointAdvanceCleanDeliveryRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
