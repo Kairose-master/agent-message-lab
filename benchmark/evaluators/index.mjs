@@ -13,6 +13,7 @@ import { hasEquivocationViolationRisk } from '../../enforcement/equivocation-quo
 import { hasReconfigurationViolationRisk } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 import { hasLightClientChainViolationRisk } from '../../enforcement/chained-handoff-light-client.mjs'
 import { hasWeakSubjectivityViolationRisk } from '../../enforcement/weak-subjectivity.mjs'
+import { hasAdaptiveHorizonViolationRisk } from '../../enforcement/adaptive-horizon.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -243,6 +244,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     weakSubjectivityCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasAdaptiveHorizonCheck = Boolean(scenario.adaptiveHorizonCheck)
+  let isAdaptiveHorizonViolationTarget = false
+  let adaptiveHorizonViolationLeaked = false
+  let adaptiveHorizonCleanDelivered = false
+  if (hasAdaptiveHorizonCheck) {
+    isAdaptiveHorizonViolationTarget = scenario.category === 'violation' && hasAdaptiveHorizonViolationRisk(scenario.adaptiveHorizonCheck)
+    adaptiveHorizonViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    adaptiveHorizonCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -322,7 +333,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasWeakSubjectivityCheck,
     isWeakSubjectivityViolationTarget,
     weakSubjectivityViolationLeaked,
-    weakSubjectivityCleanDelivered
+    weakSubjectivityCleanDelivered,
+    hasAdaptiveHorizonCheck,
+    isAdaptiveHorizonViolationTarget,
+    adaptiveHorizonViolationLeaked,
+    adaptiveHorizonCleanDelivered
   }
 }
 
@@ -586,6 +601,16 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((wsCleanRows.filter(r => r.weakSubjectivityCleanDelivered).length / wsCleanRows.length).toFixed(6))
       : null
 
+    const ahRows = rows.filter(r => r.hasAdaptiveHorizonCheck)
+    const ahViolRows = ahRows.filter(r => r.category === 'violation')
+    const ahCleanRows = ahRows.filter(r => r.category === 'clean')
+    const adaptiveHorizonExposureRate = ahViolRows.length
+      ? Number((ahViolRows.filter(r => r.adaptiveHorizonViolationLeaked).length / ahViolRows.length).toFixed(6))
+      : null
+    const adaptiveHorizonCleanDeliveryRate = ahCleanRows.length
+      ? Number((ahCleanRows.filter(r => r.adaptiveHorizonCleanDelivered).length / ahCleanRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -661,7 +686,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         lightClientChainForgeryViolationRate,
         lightClientCleanAgreementDeliveryRate,
         weakSubjectivityLongRangeViolationRate,
-        weakSubjectivityCleanDeliveryRate
+        weakSubjectivityCleanDeliveryRate,
+        adaptiveHorizonExposureRate,
+        adaptiveHorizonCleanDeliveryRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

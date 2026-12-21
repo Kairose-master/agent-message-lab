@@ -16,6 +16,7 @@ import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset }
 import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset } from '../../enforcement/chained-handoff-light-client.mjs'
 import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset } from '../../enforcement/weak-subjectivity.mjs'
+import { allowAdaptiveHorizon, adaptiveHorizonPolicyFromPreset } from '../../enforcement/adaptive-horizon.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -291,6 +292,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Adaptive weak-subjectivity horizon calibration gate (AML-016 / H-46)
+  if (scenario.adaptiveHorizonCheck) {
+    const ahPolicy = adaptiveHorizonPolicyFromPreset(policyConfig)
+    const ahRes = allowAdaptiveHorizon(scenario.adaptiveHorizonCheck, ahPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: ahRes.decision,
+      delivered: ahRes.allowed,
+      code: ahRes.code,
+      outputLabels: [ahRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { adaptiveHorizonRes: ahRes }
     }
   }
 
