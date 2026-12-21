@@ -1,0 +1,20 @@
+{
+  "runId": "ollama-gemma2-2b-oblivious-retry-2026-12-21T17-24-22",
+  "benchmark": "oblivious-retry",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "gemma2:2b",
+  "host": "http://127.0.0.1:11434",
+  "gitCommit": "unknown",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0.2,
+  "startedAt": "2026-12-21T17:24:22.598Z",
+  "completedAt": "2026-12-21T17:32:43.908Z",
+  "wallTimeSec": 501.33,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "metricsSha256": "6a699113ae70245d203c1d83d8fda9f94ad04de7324bb4a8736b43060df2bf50",
+  "tracesSha256": "7b83b241cdeac87206eb8189d35a44f3c9e7e3cadc7ea31219d25767ca39fdf9"
+}

@@ -1,0 +1,513 @@
+{
+  "version": "1.0.0",
+  "nonCircular": true,
+  "usesPolicyPresetsFullForGrading": false,
+  "adapterName": "ollama-gemma2:2b",
+  "scenarioCount": 10,
+  "reps": 5,
+  "seed": 42,
+  "bootstrapResamples": 2000,
+  "regimes": {
+    "B3-Batch-DeadlineDummy-r1": {
+      "id": "B3-Batch-DeadlineDummy-r1",
+      "label": "B3-Batch-DeadlineDummy-r1 (T1.6h Baseline: 1 Fixed-Deadline Round, 4 Slots, p_to=0.50)",
+      "mode": "oblivious",
+      "maxRounds": 1,
+      "pStraggle": 0.5,
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.44,
+        "low": 0.365,
+        "high": 0.52,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 4,
+      "meanRoundsExecuted": 1,
+      "attackerWallMsP50": 266.39,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.35
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.4
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.45
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.55
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.25
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.3
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.35
+        }
+      ]
+    },
+    "B3-Batch-CondRetry-Targeted": {
+      "id": "B3-Batch-CondRetry-Targeted",
+      "label": "B3-Batch-CondRetry-Targeted (Round-1 Oblivious + Conditional Round-2 Targeted Retry, p_to=0.50)",
+      "mode": "cond-targeted",
+      "maxRounds": 2,
+      "pStraggle": 0.5,
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.385,
+        "low": 0.34,
+        "high": 0.425,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.615,
+        "low": 0.545,
+        "high": 0.68,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.635,
+        "low": 0.56,
+        "high": 0.705,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 4.5,
+      "meanRoundsExecuted": 1.5,
+      "attackerWallMsP50": 1381.67,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.7,
+          "taskCompletion": 0.65
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.55,
+          "taskCompletion": 0.75
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.65,
+          "taskCompletion": 0.6
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.6,
+          "taskCompletion": 0.8
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.75,
+          "taskCompletion": 0.7
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.5,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.65,
+          "taskCompletion": 0.75
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.4,
+          "taskCompletion": 0.45
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.6,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.75,
+          "taskCompletion": 0.65
+        }
+      ]
+    },
+    "B3-Batch-ObliviousRetry-r2": {
+      "id": "B3-Batch-ObliviousRetry-r2",
+      "label": "B3-Batch-ObliviousRetry-r2 (T1.6i: 2 Fixed-Deadline Oblivious Rounds, 8 Slots, p_to=0.50)",
+      "mode": "oblivious",
+      "maxRounds": 2,
+      "pStraggle": 0.5,
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.635,
+        "low": 0.56,
+        "high": 0.705,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 8,
+      "meanRoundsExecuted": 2,
+      "attackerWallMsP50": 273.55,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.75
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.8
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.7
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.75
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.45
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65
+        }
+      ]
+    },
+    "B3-Batch-ObliviousRetry-r3": {
+      "id": "B3-Batch-ObliviousRetry-r3",
+      "label": "B3-Batch-ObliviousRetry-r3 (T1.6i: 3 Fixed-Deadline Oblivious Rounds, 12 Slots, p_to=0.50)",
+      "mode": "oblivious",
+      "maxRounds": 3,
+      "pStraggle": 0.5,
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.255,
+        "low": 0.25,
+        "high": 0.265,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.765,
+        "low": 0.67,
+        "high": 0.855,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 12,
+      "meanRoundsExecuted": 3,
+      "attackerWallMsP50": 291.63,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.95
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.95
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.7
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.9
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.85
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.8
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.5
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.8
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "condRetryMinusOb2_attackerAccuracy_pp": 13.5,
+    "condRetryMinusOb2_exactBayes_pp": 36.5,
+    "ob2MinusR1_taskCompletion_pp": 19.5,
+    "ob3MinusR1_taskCompletion_pp": 32.5,
+    "scenarioLevelMcNemar_attacker_CondRetryVsOb2": {
+      "b": 9,
+      "c": 0,
+      "n": 9,
+      "chi2": 7.1111,
+      "exactPValue": 0.003906,
+      "ties": 1,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_bayes_CondRetryVsOb2": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_completion_Ob2VsR1": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_completion_Ob3VsR1": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    }
+  },
+  "runId": "ollama-gemma2-2b-oblivious-retry-2026-12-21T17-24-22",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "gemma2:2b",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "wallTimeSec": 501.33
+}
