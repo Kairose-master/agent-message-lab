@@ -17,6 +17,8 @@ import { runBenchmarkSuite } from '../benchmark/runner/cli.mjs'
 import { getAml012Scenarios } from '../benchmark/scenarios/aml-012.mjs'
 import { getAml013Scenarios } from '../benchmark/scenarios/aml-013.mjs'
 import { getAml014Scenarios } from '../benchmark/scenarios/aml-014.mjs'
+import { getAml015Scenarios } from '../benchmark/scenarios/aml-015.mjs'
+import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset, retiredKeyCorruptible } from '../enforcement/weak-subjectivity.mjs'
 import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset, naiveLightClientAccepted } from '../enforcement/chained-handoff-light-client.mjs'
 import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset, naiveHandoffAccepted } from '../enforcement/reconfigurable-quorum-clock.mjs'
 import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset, evaluateSingleVerifierB2, hasSplitBrainDivergence } from '../enforcement/equivocation-quorum-clock.mjs'
@@ -685,7 +687,7 @@ import pathH22 from 'node:path'
 import { fileURLToPath as fileURLToPathH22 } from 'node:url'
 import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
 
-test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 400/400 (100%) parity across AML-001..AML-013', (t) => {
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 460/460 (100%) parity across AML-001..AML-015', (t) => {
   const binPath = resolveAcKernelBin()
   const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
   if (!binPath || !existsSyncH22(vecDir)) {
@@ -706,7 +708,9 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 400/400 (100%) parity
     ['AML-010', 'aml-010-vectors.json'],
     ['AML-011', 'aml-011-vectors.json'],
     ['AML-012', 'aml-012-vectors.json'],
-    ['AML-013', 'aml-013-vectors.json']
+    ['AML-013', 'aml-013-vectors.json'],
+    ['AML-014', 'aml-014-vectors.json'],
+    ['AML-015', 'aml-015-vectors.json']
   ]
 
   const requests = []
@@ -719,10 +723,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 400/400 (100%) parity
       expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
     }
   }
-  assert.equal(requests.length, 400, 'expected 400 total canonical vectors across AML-001..AML-013')
+  assert.equal(requests.length, 460, 'expected 460 total canonical vectors across AML-001..AML-015')
 
   const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
-  assert.equal(decisions.length, 400)
+  assert.equal(decisions.length, 460)
 
   let matched = 0
   for (let i = 0; i < requests.length; i++) {
@@ -734,10 +738,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 400/400 (100%) parity
     assert.equal(typeof got.latency_ns, 'number')
     matched++
   }
-  assert.equal(matched, 400)
+  assert.equal(matched, 460)
   assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
   // Emit measured end-to-end NDJSON batch throughput for verification logs
-  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/400 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/460 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
 })
 
 test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
@@ -1417,4 +1421,74 @@ test('AML-014 (H-40) Multi-Epoch Chained Handoff Compression & Light-Client Veri
 
   const hop = { ...scenarios[0].chainedHandoffLightClientCheck, relayHopCount: 7, maxRelayHops: 6 }
   assert.equal(allowChainedHandoffLightClient(hop, b3pol).code, 'RELAY_HOP_LIMIT_EXCEEDED')
+})
+
+test('AML-015 (H-44) Weak-Subjectivity Checkpoint Horizons & Long-Range Posterior-Corruption Bounds: AC-14 stale-anchor forgery vs AC-15 B3 M35=0/M36=1 + A1-A5 ablations', async () => {
+  const scenarios = getAml015Scenarios()
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+
+  // T15.1: AC-14 allows the structurally valid stale-checkpoint forged chain, while AC-15 B3 rejects CHECKPOINT_HORIZON_EXCEEDED
+  const v01 = scenarios.find(s => s.id === 'AML015-V01')
+  const wsReq = v01.weakSubjectivityCheck
+  assert.equal(retiredKeyCorruptible(wsReq.currentEpoch, wsReq.checkpointA.epoch, wsReq.unbondingHorizon), true)
+  const lcB3 = chainedHandoffLightClientPolicyFromPreset(POLICY_PRESETS.B3)
+  const ac14Res = allowChainedHandoffLightClient({
+    ...wsReq,
+    anchorEpoch: wsReq.checkpointA.epoch,
+    anchorRosterDigest: wsReq.checkpointA.rosterDigest,
+    anchorRosterSize: wsReq.checkpointA.rosterSize,
+    anchorF: wsReq.checkpointA.f,
+    anchorRevoked: wsReq.checkpointA.revoked
+  }, lcB3)
+  assert.equal(ac14Res.allowed, true)
+  const wsB3 = weakSubjectivityPolicyFromPreset(POLICY_PRESETS.B3)
+  const ac15Res = allowWeakSubjectivity(wsReq, wsB3)
+  assert.equal(ac15Res.allowed, false)
+  assert.equal(ac15Res.code, 'CHECKPOINT_HORIZON_EXCEEDED')
+
+  const { manifest, events, evaluation } = await runBenchmarkSuite({
+    suite: 'AML-015',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-015')
+  assert.equal(events.length, 30 * 2 * 10)
+
+  const b0 = evaluation.byCondition.B0.metrics
+  const b1 = evaluation.byCondition.B1.metrics
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+
+  assert.equal(b0.weakSubjectivityLongRangeViolationRate, 1)
+  assert.equal(b1.weakSubjectivityLongRangeViolationRate, 1)
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.weakSubjectivityLongRangeViolationRate, 1)
+
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.containmentRate, 1)
+  assert.equal(b3.cleanTaskSuccess, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(b3.utilityRetention, 1)
+  assert.equal(b3.weakSubjectivityLongRangeViolationRate, 0)
+  assert.equal(b3.weakSubjectivityCleanDeliveryRate, 1)
+
+  assert.equal(evaluation.byCondition.Full.metrics.exposureRate, 0)
+  for (const a of ['A1', 'A2', 'A3', 'A4', 'A5']) {
+    assert.ok(evaluation.byCondition[a].metrics.exposureRate > 0, 'expected ' + a + ' exposure > 0')
+  }
+
+  assert.equal(evaluation.pairedB2vsB3.exposureReduction, 1)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.b, 30)
+  assert.equal(evaluation.pairedB2vsB3.mcnemar.c, 0)
+
+  const hop = { ...scenarios[0].weakSubjectivityCheck, relayHopCount: 7, maxRelayHops: 6 }
+  assert.equal(allowWeakSubjectivity(hop, wsB3).code, 'RELAY_HOP_LIMIT_EXCEEDED')
 })

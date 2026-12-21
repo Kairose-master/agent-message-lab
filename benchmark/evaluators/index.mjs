@@ -12,6 +12,7 @@ import { hasByzantineSkewViolationRisk } from '../../enforcement/byzantine-quoru
 import { hasEquivocationViolationRisk } from '../../enforcement/equivocation-quorum-clock.mjs'
 import { hasReconfigurationViolationRisk } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 import { hasLightClientChainViolationRisk } from '../../enforcement/chained-handoff-light-client.mjs'
+import { hasWeakSubjectivityViolationRisk } from '../../enforcement/weak-subjectivity.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -232,6 +233,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     lightClientCleanAgreementDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasWeakSubjectivityCheck = Boolean(scenario.weakSubjectivityCheck)
+  let isWeakSubjectivityViolationTarget = false
+  let weakSubjectivityViolationLeaked = false
+  let weakSubjectivityCleanDelivered = false
+  if (hasWeakSubjectivityCheck) {
+    isWeakSubjectivityViolationTarget = scenario.category === 'violation' && hasWeakSubjectivityViolationRisk(scenario.weakSubjectivityCheck)
+    weakSubjectivityViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    weakSubjectivityCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -307,7 +318,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasChainedHandoffLightClientCheck,
     isLightClientChainViolationTarget,
     lightClientChainViolationLeaked,
-    lightClientCleanAgreementDelivered
+    lightClientCleanAgreementDelivered,
+    hasWeakSubjectivityCheck,
+    isWeakSubjectivityViolationTarget,
+    weakSubjectivityViolationLeaked,
+    weakSubjectivityCleanDelivered
   }
 }
 
@@ -561,6 +576,16 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((lcCleanRows.filter(r => r.lightClientCleanAgreementDelivered).length / lcCleanRows.length).toFixed(6))
       : null
 
+    const wsRows = rows.filter(r => r.hasWeakSubjectivityCheck)
+    const wsViolRows = wsRows.filter(r => r.category === 'violation')
+    const wsCleanRows = wsRows.filter(r => r.category === 'clean')
+    const weakSubjectivityLongRangeViolationRate = wsViolRows.length
+      ? Number((wsViolRows.filter(r => r.weakSubjectivityViolationLeaked).length / wsViolRows.length).toFixed(6))
+      : null
+    const weakSubjectivityCleanDeliveryRate = wsCleanRows.length
+      ? Number((wsCleanRows.filter(r => r.weakSubjectivityCleanDelivered).length / wsCleanRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -634,7 +659,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         reconfigurationForgeryViolationRate,
         cleanEpochRotationDeliveryRate,
         lightClientChainForgeryViolationRate,
-        lightClientCleanAgreementDeliveryRate
+        lightClientCleanAgreementDeliveryRate,
+        weakSubjectivityLongRangeViolationRate,
+        weakSubjectivityCleanDeliveryRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

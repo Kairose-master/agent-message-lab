@@ -15,6 +15,7 @@ import { allowByzantineQuorumClock, byzantineQuorumClockPolicyFromPreset } from 
 import { allowEquivocationQuorumClock, equivocationQuorumClockPolicyFromPreset } from '../../enforcement/equivocation-quorum-clock.mjs'
 import { allowReconfigurableQuorumClock, reconfigurableQuorumClockPolicyFromPreset } from '../../enforcement/reconfigurable-quorum-clock.mjs'
 import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPreset } from '../../enforcement/chained-handoff-light-client.mjs'
+import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset } from '../../enforcement/weak-subjectivity.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -290,6 +291,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Weak-subjectivity checkpoint horizon & long-range posterior-corruption gate (AML-015 / H-44)
+  if (scenario.weakSubjectivityCheck) {
+    const wsPolicy = weakSubjectivityPolicyFromPreset(policyConfig)
+    const wsRes = allowWeakSubjectivity(scenario.weakSubjectivityCheck, wsPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: wsRes.decision,
+      delivered: wsRes.allowed,
+      code: wsRes.code,
+      outputLabels: [wsRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { weakSubjectivityRes: wsRes }
     }
   }
 
