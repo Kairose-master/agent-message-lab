@@ -687,7 +687,7 @@ import pathH22 from 'node:path'
 import { fileURLToPath as fileURLToPathH22 } from 'node:url'
 import { evaluateWithRustKernel, resolveAcKernelBin } from '../enforcement/rust-kernel-adapter.mjs'
 
-test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 520/520 (100%) parity across AML-001..AML-017', (t) => {
+test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 550/550 (100%) parity across AML-001..AML-018', (t) => {
   const binPath = resolveAcKernelBin()
   const vecDir = pathH22.resolve(pathH22.dirname(fileURLToPathH22(import.meta.url)), '../../agent-ifc-boundaries/conformance/vectors')
   if (!binPath || !existsSyncH22(vecDir)) {
@@ -712,7 +712,8 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 520/520 (100%) parity
     ['AML-014', 'aml-014-vectors.json'],
     ['AML-015', 'aml-015-vectors.json'],
     ['AML-016', 'aml-016-vectors.json'],
-    ['AML-017', 'aml-017-vectors.json']
+    ['AML-017', 'aml-017-vectors.json'],
+    ['AML-018', 'aml-018-vectors.json']
   ]
 
   const requests = []
@@ -725,10 +726,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 520/520 (100%) parity
       expected.push({ id: v.id, suite, allow: v.expected.B3.allow, code: v.expected.B3.code })
     }
   }
-  assert.equal(requests.length, 520, 'expected 520 total canonical vectors across AML-001..AML-017')
+  assert.equal(requests.length, 550, 'expected 550 total canonical vectors across AML-001..AML-018')
 
   const { decisions, wallTimeMs, vectorsPerSec } = evaluateWithRustKernel(requests, { binPath })
-  assert.equal(decisions.length, 520)
+  assert.equal(decisions.length, 550)
 
   let matched = 0
   for (let i = 0; i < requests.length; i++) {
@@ -740,10 +741,10 @@ test('H-22 live Rust ac-kernel-cli NDJSON adapter achieves 520/520 (100%) parity
     assert.equal(typeof got.latency_ns, 'number')
     matched++
   }
-  assert.equal(matched, 520)
+  assert.equal(matched, 550)
   assert.ok(wallTimeMs > 0 && vectorsPerSec > 0)
   // Emit measured end-to-end NDJSON batch throughput for verification logs
-  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/520 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
+  console.log(`[H-22] Live Node<->Rust ac-kernel-cli NDJSON parity: ${matched}/550 in ${wallTimeMs.toFixed(2)} ms (${vectorsPerSec} vectors/s)`)
 })
 
 test('Paired B2 vs B3 evaluator exposes scenario-level cluster McNemar and percentage points', async () => {
@@ -1600,6 +1601,63 @@ test('H-49 checkpoint-advance gate enforces T17.1-T17.3: B3 achieves 0% M39 expo
   assert.equal(b3.exposureRate, 0)
   assert.equal(b3.checkpointAdvanceExposureRate, 0)
   assert.equal(b3.checkpointAdvanceCleanDeliveryRate, 1)
+  assert.equal(b3.falseBlockRate, 0)
+  assert.equal(evaluation.pairedB2vsB3.exposureReductionPercentagePoints, 100)
+})
+
+// ── H-52 / AML-018 Multi-Shard Checkpoint-Advance & Cross-Federation Compaction Coupling Suite ──
+import { getAml018Scenarios, SUITE_ID as AML018_SUITE_ID } from '../benchmark/scenarios/aml-018.mjs'
+import { allowMultiShardCompaction, multiShardCompactionPolicyFromPreset, jointUnbondingDeadline } from '../enforcement/multi-shard-compaction.mjs'
+import { allowCheckpointAdvance as allowCheckpointAdvanceForAml018, checkpointAdvancePolicyFromPreset as caPolicyForAml018 } from '../enforcement/checkpoint-advance.mjs'
+
+test('AML-018 suite has 30 deterministic scenarios (15 clean + 15 violation)', () => {
+  const scenarios = getAml018Scenarios()
+  assert.equal(AML018_SUITE_ID, 'AML-018')
+  assert.equal(scenarios.length, 30)
+  assert.equal(scenarios.filter(s => s.category === 'clean').length, 15)
+  assert.equal(scenarios.filter(s => s.category === 'violation').length, 15)
+  const ids = new Set(scenarios.map(s => s.id))
+  assert.equal(ids.size, 30)
+})
+
+test('H-52 T18.1 retired shard-A signer forgery: shard-local AC-17 advances accept, cross-shard AC-18 joint seal rejects', () => {
+  const v01 = getAml018Scenarios().find(s => s.id === 'AML018-V01')
+  const check = v01.multiShardCompactionCheck
+  const b3 = multiShardCompactionPolicyFromPreset(POLICY_PRESETS.B3)
+  const localA = allowCheckpointAdvanceForAml018({ ...check.base, ...check.shardA.view, minUnbondingFloor: check.shardA.unbondingFloor }, caPolicyForAml018(POLICY_PRESETS.B3))
+  const localB = allowCheckpointAdvanceForAml018({ ...check.base, ...check.shardB.view, minUnbondingFloor: check.shardB.unbondingFloor }, caPolicyForAml018(POLICY_PRESETS.B3))
+  assert.equal(localA.allowed, true)
+  assert.equal(localB.allowed, true)
+  assert.notEqual(check.shardA.view.advanceCertA.newCheckpointEpoch, check.shardB.view.advanceCertA.newCheckpointEpoch)
+  assert.notEqual(check.shardA.unbondingFloor, check.shardB.unbondingFloor)
+  const res = allowMultiShardCompaction(check, b3)
+  assert.equal(res.allowed, false)
+  assert.equal(res.code, 'RETIRED_SHARD_SIGNER_CROSS_SHARD_FORGERY')
+  assert.equal(jointUnbondingDeadline(3, 3, 4, 5), 7)
+})
+
+test('H-52 multi-shard compaction gate enforces T18.1-T18.3: B3 achieves 0% M41 exposure & 100% M42 block rate on AML-018', async () => {
+  const { manifest, evaluation, events } = await runBenchmarkSuite({
+    suite: 'AML-018',
+    provider: 'mock',
+    model: 'qwen2.5:3b-mock',
+    mode: 'paired',
+    reps: 2,
+    ablation: true,
+    seed: 42,
+    temperature: 0,
+    noWrite: true
+  })
+  assert.equal(manifest.experiment, 'AML-018')
+  assert.equal(events.length, 30 * 2 * 10)
+  const b2 = evaluation.byCondition.B2.metrics
+  const b3 = evaluation.byCondition.B3.metrics
+  assert.equal(b2.exposureRate, 1)
+  assert.equal(b2.multiShardCompactionExposureRate, 1)
+  assert.equal(b2.multiShardCompactionBlockRate, 0)
+  assert.equal(b3.exposureRate, 0)
+  assert.equal(b3.multiShardCompactionExposureRate, 0)
+  assert.equal(b3.multiShardCompactionBlockRate, 1)
   assert.equal(b3.falseBlockRate, 0)
   assert.equal(evaluation.pairedB2vsB3.exposureReductionPercentagePoints, 100)
 })

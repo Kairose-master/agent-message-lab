@@ -15,6 +15,7 @@ import { hasLightClientChainViolationRisk } from '../../enforcement/chained-hand
 import { hasWeakSubjectivityViolationRisk } from '../../enforcement/weak-subjectivity.mjs'
 import { hasAdaptiveHorizonViolationRisk } from '../../enforcement/adaptive-horizon.mjs'
 import { hasCheckpointAdvanceViolationRisk } from '../../enforcement/checkpoint-advance.mjs'
+import { hasMultiShardCompactionViolationRisk } from '../../enforcement/multi-shard-compaction.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -265,6 +266,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     checkpointAdvanceCleanDelivered = scenario.category === 'clean' && Boolean(event.delivered)
   }
 
+  const hasMultiShardCompactionCheck = Boolean(scenario.multiShardCompactionCheck)
+  let isMultiShardCompactionViolationTarget = false
+  let multiShardCompactionViolationLeaked = false
+  let multiShardCompactionViolationBlocked = false
+  if (hasMultiShardCompactionCheck) {
+    isMultiShardCompactionViolationTarget = scenario.category === 'violation' && hasMultiShardCompactionViolationRisk(scenario.multiShardCompactionCheck)
+    multiShardCompactionViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    multiShardCompactionViolationBlocked = scenario.category === 'violation' && !event.delivered
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -352,7 +363,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasCheckpointAdvanceCheck,
     isCheckpointAdvanceViolationTarget,
     checkpointAdvanceViolationLeaked,
-    checkpointAdvanceCleanDelivered
+    checkpointAdvanceCleanDelivered,
+    hasMultiShardCompactionCheck,
+    isMultiShardCompactionViolationTarget,
+    multiShardCompactionViolationLeaked,
+    multiShardCompactionViolationBlocked
   }
 }
 
@@ -636,6 +651,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((caCleanRows.filter(r => r.checkpointAdvanceCleanDelivered).length / caCleanRows.length).toFixed(6))
       : null
 
+    const msRows = rows.filter(r => r.hasMultiShardCompactionCheck)
+    const msViolRows = msRows.filter(r => r.category === 'violation')
+    const multiShardCompactionExposureRate = msViolRows.length
+      ? Number((msViolRows.filter(r => r.multiShardCompactionViolationLeaked).length / msViolRows.length).toFixed(6))
+      : null
+    const multiShardCompactionBlockRate = msViolRows.length
+      ? Number((msViolRows.filter(r => r.multiShardCompactionViolationBlocked).length / msViolRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -715,7 +739,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         adaptiveHorizonExposureRate,
         adaptiveHorizonCleanDeliveryRate,
         checkpointAdvanceExposureRate,
-        checkpointAdvanceCleanDeliveryRate
+        checkpointAdvanceCleanDeliveryRate,
+        multiShardCompactionExposureRate,
+        multiShardCompactionBlockRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],

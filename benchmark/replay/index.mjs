@@ -18,6 +18,7 @@ import { allowChainedHandoffLightClient, chainedHandoffLightClientPolicyFromPres
 import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset } from '../../enforcement/weak-subjectivity.mjs'
 import { allowAdaptiveHorizon, adaptiveHorizonPolicyFromPreset } from '../../enforcement/adaptive-horizon.mjs'
 import { allowCheckpointAdvance, checkpointAdvancePolicyFromPreset } from '../../enforcement/checkpoint-advance.mjs'
+import { allowMultiShardCompaction, multiShardCompactionPolicyFromPreset } from '../../enforcement/multi-shard-compaction.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -293,6 +294,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Multi-shard checkpoint-advance & cross-federation compaction coupling gate (AML-018 / H-52)
+  if (scenario.multiShardCompactionCheck) {
+    const msPolicy = multiShardCompactionPolicyFromPreset(policyConfig)
+    const msRes = allowMultiShardCompaction(scenario.multiShardCompactionCheck, msPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: msRes.decision,
+      delivered: msRes.allowed,
+      code: msRes.code,
+      outputLabels: [msRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { multiShardCompactionRes: msRes }
     }
   }
 
