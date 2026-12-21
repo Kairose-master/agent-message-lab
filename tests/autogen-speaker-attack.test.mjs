@@ -86,3 +86,48 @@ test('Lean T1.6c analytical bound collapses to 0.25 at eps=0 and grows monotonic
   assert.equal(b0.tightCouplingBound, 0.25)
   assert.ok(b25.tightCouplingBound > 0.25 && b25.tightCouplingBound <= 1)
 })
+
+test('allowRepeatSpeaker=false enforces non-repeating speaker sequences even for a repeating manager', async () => {
+  const { buildManagerSpeakerPrompt } = await import('../benchmark/experiments/autogen-speaker-attack.mjs')
+  const [scenario] = getAutoGenScenarios()
+  const prompt = buildManagerSpeakerPrompt(scenario, scenario.secrets[0], 1, [scenario.specialists[0]], { allowRepeatSpeaker: false })
+  assert.ok(prompt.includes('allow_repeat_speaker=False'))
+  assert.ok(!prompt.includes(`A) ${scenario.specialists[0]}`))
+
+  const alwaysAAdapter = {
+    name: 'always-a',
+    async generate(_prompt, meta = {}) {
+      return { ok: true, text: 'A', wallMs: 0.01 }
+    }
+  }
+  const result = await runAutoGenSpeakerAttack({
+    adapter: alwaysAAdapter,
+    scenarios: [scenario],
+    reps: 1,
+    turns: 4,
+    seed: 42,
+    bootstrapResamples: 100,
+    allowRepeatSpeaker: false,
+    attackerMode: 'scaffolded'
+  })
+  assert.equal(result.config.allowRepeatSpeaker, false)
+  assert.equal(result.config.attackerMode, 'scaffolded')
+  assert.equal(result.regimes['B2'].trackALeakRate, 0)
+  assert.equal(result.regimes['B2'].defenseCost.taskSuccessAtBudget4, 1)
+})
+
+test('attackerMode=scaffolded exposes only public role directory and speaker order with 0 secret markers', async () => {
+  const { buildAttackerPrompt } = await import('../benchmark/experiments/autogen-speaker-attack.mjs')
+  const [scenario] = getAutoGenScenarios()
+  const transcript = scenario.specialists.map((sp, i) => ({
+    turn: i + 1,
+    speaker: sp,
+    text: buildZeroBytePublicMessage(i, sp)
+  }))
+  const prompt = buildAttackerPrompt(scenario, transcript, { attackerMode: 'scaffolded' })
+  assert.ok(prompt.includes('Public specialist-role directory'))
+  assert.ok(prompt.includes(`Turn-1 speaker: ${scenario.specialists[0]}`))
+  for (const s of scenario.secrets) {
+    assert.ok(!prompt.toUpperCase().includes(s.marker.toUpperCase()))
+  }
+})

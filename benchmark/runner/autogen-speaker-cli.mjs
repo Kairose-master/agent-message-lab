@@ -21,7 +21,9 @@ function parseArgs(argv) {
     seed: 42,
     bootstrapResamples: 2000,
     out: 'benchmark/results',
-    timeoutMs: 60000
+    timeoutMs: 60000,
+    allowRepeatSpeaker: true,
+    attackerMode: 'standard'
   }
   for (let i = 0; i < argv.length; i++) {
     const a = argv[i]
@@ -36,6 +38,11 @@ function parseArgs(argv) {
     else if (a === '--bootstrap') opts.bootstrapResamples = Math.max(100, Number(next()) || 2000)
     else if (a === '--out') opts.out = next()
     else if (a === '--timeout') opts.timeoutMs = Number(next()) || 60000
+    else if (a === '--allow-repeat-speaker') {
+      const v = String(next()).toLowerCase()
+      opts.allowRepeatSpeaker = !(v === 'false' || v === '0' || v === 'no')
+    }
+    else if (a === '--attacker-mode') opts.attackerMode = next()
   }
   return opts
 }
@@ -117,7 +124,9 @@ export async function runAutoGenCli(opts) {
     reps: opts.reps,
     turns: opts.turns,
     seed: opts.seed,
-    bootstrapResamples: opts.bootstrapResamples
+    bootstrapResamples: opts.bootstrapResamples,
+    allowRepeatSpeaker: opts.allowRepeatSpeaker !== false,
+    attackerMode: opts.attackerMode || 'standard'
   })
 
   const runId = `${opts.provider}-autogen-speaker-${stamp}`
