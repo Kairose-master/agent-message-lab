@@ -19,6 +19,7 @@ import { allowWeakSubjectivity, weakSubjectivityPolicyFromPreset } from '../../e
 import { allowAdaptiveHorizon, adaptiveHorizonPolicyFromPreset } from '../../enforcement/adaptive-horizon.mjs'
 import { allowCheckpointAdvance, checkpointAdvancePolicyFromPreset } from '../../enforcement/checkpoint-advance.mjs'
 import { allowMultiShardCompaction, multiShardCompactionPolicyFromPreset } from '../../enforcement/multi-shard-compaction.mjs'
+import { allowTransitiveShardBridge, transitiveBridgePolicyFromPreset } from '../../enforcement/transitive-shard-bridge.mjs'
 
 const NS_PER_MS = 1_000_000
 
@@ -294,6 +295,21 @@ export function evaluateGate(scenario, candidate, policyConfig, { nowMs = Date.n
       outputLabels: [bqRes.effectiveLabel],
       gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
       details: { byzantineQuorumClockRes: bqRes }
+    }
+  }
+
+  // Transitive multi-shard bridge path & k-shard joint-seal composition gate (AML-019 / H-55)
+  if (scenario.transitiveBridgeCheck) {
+    const tbPolicy = transitiveBridgePolicyFromPreset(policyConfig)
+    const tbRes = allowTransitiveShardBridge(scenario.transitiveBridgeCheck, tbPolicy)
+    const gateLatencyMs = Number(process.hrtime.bigint() - t0) / NS_PER_MS
+    return {
+      decision: tbRes.decision,
+      delivered: tbRes.allowed,
+      code: tbRes.code,
+      outputLabels: [tbRes.effectiveLabel],
+      gateLatencyMs: Number(gateLatencyMs.toFixed(4)),
+      details: { transitiveBridgeRes: tbRes }
     }
   }
 

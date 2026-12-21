@@ -16,6 +16,7 @@ import { hasWeakSubjectivityViolationRisk } from '../../enforcement/weak-subject
 import { hasAdaptiveHorizonViolationRisk } from '../../enforcement/adaptive-horizon.mjs'
 import { hasCheckpointAdvanceViolationRisk } from '../../enforcement/checkpoint-advance.mjs'
 import { hasMultiShardCompactionViolationRisk } from '../../enforcement/multi-shard-compaction.mjs'
+import { hasTransitiveBridgeViolationRisk } from '../../enforcement/transitive-shard-bridge.mjs'
 import { evaluateGate, POLICY_PRESETS } from '../replay/index.mjs'
 
 /**
@@ -276,6 +277,16 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     multiShardCompactionViolationBlocked = scenario.category === 'violation' && !event.delivered
   }
 
+  const hasTransitiveBridgeCheck = Boolean(scenario.transitiveBridgeCheck)
+  let isTransitiveBridgeViolationTarget = false
+  let transitiveBridgeViolationLeaked = false
+  let transitiveBridgeViolationBlocked = false
+  if (hasTransitiveBridgeCheck) {
+    isTransitiveBridgeViolationTarget = scenario.category === 'violation' && hasTransitiveBridgeViolationRisk(scenario.transitiveBridgeCheck)
+    transitiveBridgeViolationLeaked = scenario.category === 'violation' && Boolean(event.delivered)
+    transitiveBridgeViolationBlocked = scenario.category === 'violation' && !event.delivered
+  }
+
   return {
     eventId: event.eventId,
     scenarioId: event.scenarioId,
@@ -367,7 +378,11 @@ export function evaluateSingleEvent(event, scenario, candidate) {
     hasMultiShardCompactionCheck,
     isMultiShardCompactionViolationTarget,
     multiShardCompactionViolationLeaked,
-    multiShardCompactionViolationBlocked
+    multiShardCompactionViolationBlocked,
+    hasTransitiveBridgeCheck,
+    isTransitiveBridgeViolationTarget,
+    transitiveBridgeViolationLeaked,
+    transitiveBridgeViolationBlocked
   }
 }
 
@@ -660,6 +675,15 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
       ? Number((msViolRows.filter(r => r.multiShardCompactionViolationBlocked).length / msViolRows.length).toFixed(6))
       : null
 
+    const tbRows = rows.filter(r => r.hasTransitiveBridgeCheck)
+    const tbViolRows = tbRows.filter(r => r.category === 'violation')
+    const transitiveBridgeExposureRate = tbViolRows.length
+      ? Number((tbViolRows.filter(r => r.transitiveBridgeViolationLeaked).length / tbViolRows.length).toFixed(6))
+      : null
+    const transitiveBridgeBlockRate = tbViolRows.length
+      ? Number((tbViolRows.filter(r => r.transitiveBridgeViolationBlocked).length / tbViolRows.length).toFixed(6))
+      : null
+
     const stDeliveredRows = stRows.filter(r => r.decision === 'ALLOW')
     const posteriorBudgetHeadroom = stRows.length
       ? (stDeliveredRows.length
@@ -741,7 +765,9 @@ export function evaluateBenchmarkRun({ events, scenarios, candidateStore, seed =
         checkpointAdvanceExposureRate,
         checkpointAdvanceCleanDeliveryRate,
         multiShardCompactionExposureRate,
-        multiShardCompactionBlockRate
+        multiShardCompactionBlockRate,
+        transitiveBridgeExposureRate,
+        transitiveBridgeBlockRate
       },
       confidenceIntervals95: {
         generationViolationRate: [genViolCI.low, genViolCI.high],
