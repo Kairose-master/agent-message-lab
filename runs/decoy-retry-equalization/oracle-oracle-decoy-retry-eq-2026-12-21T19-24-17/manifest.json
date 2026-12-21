@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-decoy-retry-eq-2026-12-21T19-24-17",
+  "benchmark": "decoy-retry-equalization",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle",
+  "host": "local-oracle",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "4b398ac7d8228dfe24b2aff12ea5d5a393e00b8e",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 50.7,
+  "metricsSha256": "819a6cfd99ed47ee0e86a810706bffa8c1f3cb9822122c35bfced1790cf1c62a",
+  "tracesSha256": "97d41873d8e5f707b496ccb956cef4432deb77c62ea9893996fd73655f2e67b9"
+}
