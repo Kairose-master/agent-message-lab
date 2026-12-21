@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-canary-amortization-2026-12-21T22-26-29",
+  "benchmark": "canary-amortization",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "500e5f1d5e69bf964a4efce7cd85f12c464c5b90",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 68.5,
+  "metricsSha256": "d7b2cfdadf5fa3b29bf0b8719970031712f24b004a3e9781d291a5f880a9cd95",
+  "tracesSha256": "f2ba22e7e916e84a1bf09fe18a2da5b446281dff0b4fa007f90418ed526b033f"
+}
