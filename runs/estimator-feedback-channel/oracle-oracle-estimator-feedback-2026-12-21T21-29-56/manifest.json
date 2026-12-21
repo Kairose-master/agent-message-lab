@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-estimator-feedback-2026-12-21T21-29-56",
+  "benchmark": "estimator-feedback-channel",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "d0f2626c2a1fa1ba65a04f4497023a785f2ae775",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 53.31,
+  "metricsSha256": "974421a8f8ccf8012b9e0dc512b2b3f3d1f1ab47c5c1b4a877be5f98697f6931",
+  "tracesSha256": "32e0ecdd9fc65da87d5df337c3b6ad4941aed763ae73b2d51eec2c11dfc73b00"
+}
