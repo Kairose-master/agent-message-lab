@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-qwen2.5-3b-decoy-retry-eq-2026-12-21T19-25-22",
+  "benchmark": "decoy-retry-equalization",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "4bd154caa6b661f6382fb0e6d3b11d8da20a8047",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 146459.5,
+  "metricsSha256": "230917560fd334b806d52d96eedd877c698e3f23b2ca5e52d59ff79ca774e388",
+  "tracesSha256": "c9105a883c519ca596e1bae96947e1d8ea14447072ce245b46a19e1423db2f3a"
+}
