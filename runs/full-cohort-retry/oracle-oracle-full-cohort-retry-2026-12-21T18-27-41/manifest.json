@@ -1,0 +1,18 @@
+{
+  "runId": "oracle-oracle-full-cohort-retry-2026-12-21T18-27-41",
+  "benchmark": "full-cohort-retry",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle-structural",
+  "temperature": 0,
+  "seed": 42,
+  "reps": 5,
+  "gitSha": "6d6597c85caf763fbc96ebea7b6443ddd8ba479f",
+  "startedAt": "2026-12-21T18:27:41.773Z",
+  "finishedAt": "2026-12-21T18:27:41.817Z",
+  "totalCalls": 800,
+  "failedCalls": 0,
+  "metricsSha256": "1e7f89a54443a62bb3ac6a6b868504d02fe90cff6728e79d4ff59da3f71a6a63",
+  "tracesSha256": "b8e138e82dd622639994deb6fc029ae908d693d32a073ac1149c98323ddac8bd"
+}

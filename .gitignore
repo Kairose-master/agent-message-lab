@@ -5,3 +5,5 @@ build/
 .DS_Store
 # Isolated raw candidate payloads (kept out of git; manifests and metrics remain committable)
 artifacts/traces/raw-candidates/
+
+._*
