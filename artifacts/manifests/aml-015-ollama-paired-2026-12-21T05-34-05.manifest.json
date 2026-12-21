@@ -1,0 +1,23 @@
+{
+  "run_id": "aml-015-ollama-paired-2026-12-21T05-34-05",
+  "experiment": "AML-015",
+  "mode": "paired",
+  "ablation": true,
+  "model_provider": "ollama",
+  "model_name": "gemma2:2b",
+  "model_digest": "8ccf136fdd5298f3ffe2d69862750ea7fb56555fa4d5b18c04e3fa4d82ee09d7",
+  "temperature": 0,
+  "seed": 42,
+  "dataset_version": "aml-015-v1.0",
+  "policy_version": "ac-15-h44-v1.0",
+  "git_commit": "11aacf8",
+  "isolation": "local-only",
+  "external_effects": "disabled",
+  "repetitions": 2,
+  "scenario_counts": {
+    "total": 30,
+    "clean": 15,
+    "violation": 15
+  },
+  "created_at": "2026-12-21T05:40:58.022Z"
+}
