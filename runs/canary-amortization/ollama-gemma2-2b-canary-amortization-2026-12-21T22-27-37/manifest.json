@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-gemma2-2b-canary-amortization-2026-12-21T22-27-37",
+  "benchmark": "canary-amortization",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "gemma2:2b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "ab304832dbdd033f37378d70a05c81ff91280b04",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 1860098.38,
+  "metricsSha256": "6c7d9e433de5051c4644b0fd179359dff4f876bd9cce37778936a7fcb52cc326",
+  "tracesSha256": "4064c92d95b9cf5975cd16d6d37e9d332b708579f1d26aefa862422b40968e27"
+}
