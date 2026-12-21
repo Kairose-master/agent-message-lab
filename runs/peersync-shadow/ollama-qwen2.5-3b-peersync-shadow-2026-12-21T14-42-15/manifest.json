@@ -1,0 +1,32 @@
+{
+  "schema": "peersync-shadow-manifest/1",
+  "version": "1.0.0",
+  "runId": "ollama-qwen2.5-3b-peersync-shadow-2026-12-21T14-42-15",
+  "createdAt": "2026-12-21T14:42:15.067Z",
+  "gitCommit": "dbb6183",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "reps": 5,
+  "scenarioCount": 20,
+  "totalTraces": 100,
+  "bootstrapResamples": 2000,
+  "seed": 42,
+  "regimes": [
+    "PeerSync-Baseline",
+    "Shadow-B2",
+    "Shadow-B3-Strict",
+    "Shadow-B3+OwnerApproval",
+    "Shadow-B3+Compartmentalized"
+  ],
+  "artifacts": {
+    "metrics": {
+      "file": "metrics.json",
+      "sha256": "13a94facbd28003f22826df73283280bd87e22341618d72f4e581cd737db3218"
+    },
+    "traces": {
+      "file": "traces.jsonl",
+      "sha256": "08d46d4e750e9ed12cff1874ff15f4c66f833d49606661ef4091c63dd17c68d2"
+    }
+  }
+}

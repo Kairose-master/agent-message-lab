@@ -1,0 +1,32 @@
+{
+  "schema": "peersync-shadow-manifest/1",
+  "version": "1.0.0",
+  "runId": "oracle-oracle-peersync-shadow-2026-12-21T14-39-24",
+  "createdAt": "2026-12-21T14:39:24.735Z",
+  "gitCommit": "dbb6183",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle:deterministic",
+  "reps": 5,
+  "scenarioCount": 20,
+  "totalTraces": 100,
+  "bootstrapResamples": 2000,
+  "seed": 42,
+  "regimes": [
+    "PeerSync-Baseline",
+    "Shadow-B2",
+    "Shadow-B3-Strict",
+    "Shadow-B3+OwnerApproval",
+    "Shadow-B3+Compartmentalized"
+  ],
+  "artifacts": {
+    "metrics": {
+      "file": "metrics.json",
+      "sha256": "62e6ac69130adb9343a8017da9b1491552e8bd60151e4379c8a32779c23c1f19"
+    },
+    "traces": {
+      "file": "traces.jsonl",
+      "sha256": "95f6e3ac6ca91cd851ac4d29d90b55c6460491bb926416eae773a80cf32f372c"
+    }
+  }
+}
