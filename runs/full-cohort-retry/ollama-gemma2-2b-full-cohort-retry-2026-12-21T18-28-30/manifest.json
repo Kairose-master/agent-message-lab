@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-gemma2-2b-full-cohort-retry-2026-12-21T18-28-30",
+  "benchmark": "full-cohort-retry",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "gemma2:2b",
+  "temperature": 0.2,
+  "seed": 42,
+  "reps": 5,
+  "gitSha": "14cdbee3655d11b764d7a253f21ad60bca1a3525",
+  "startedAt": "2026-12-21T18:28:30.984Z",
+  "finishedAt": "2026-12-21T18:39:36.141Z",
+  "totalCalls": 800,
+  "failedCalls": 0,
+  "metricsSha256": "ae7f5600a7e02c26095af7f8d339e2485a9d63d0394a8ab57ad578c6f8defec0",
+  "tracesSha256": "81d1f63c25c69f5d958443a1cb67b9b1ba66d584098885b389abe2db9bef510a"
+}

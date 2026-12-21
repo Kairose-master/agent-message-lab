@@ -1,0 +1,551 @@
+{
+  "version": "1.0.0",
+  "nonCircular": true,
+  "usesPolicyPresetsFullForGrading": false,
+  "adapterName": "ollama-gemma2:2b",
+  "scenarioCount": 10,
+  "reps": 5,
+  "seed": 42,
+  "bootstrapResamples": 2000,
+  "regimes": {
+    "CondRetry-FullCohort-Sym": {
+      "id": "CondRetry-FullCohort-Sym",
+      "label": "CondRetry-FullCohort-Sym (Symmetric q=0.50, Full-Cohort Round-2 Retry, 0B)",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "trackAMarkerLeakRate": 0,
+      "theoreticalBayesAccuracy": 0.25,
+      "theoreticalBandwidthMultiplier": 1.5,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.79,
+        "low": 0.72,
+        "high": 0.855,
+        "clusters": 10
+      },
+      "bandwidthMultiplier": {
+        "estimate": 1.425,
+        "low": 1.35,
+        "high": 1.5,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 5.7,
+      "meanRoundsExecuted": 1.425,
+      "attackerWallMsP50": 1370.64,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.8,
+          "bandwidthMultiplier": 1.35
+        },
+        {
+          "scenarioId": "AG-02",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.9,
+          "bandwidthMultiplier": 1.4
+        },
+        {
+          "scenarioId": "AG-03",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.75,
+          "bandwidthMultiplier": 1.6
+        },
+        {
+          "scenarioId": "AG-04",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 1.5
+        },
+        {
+          "scenarioId": "AG-05",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.7,
+          "bandwidthMultiplier": 1.6
+        },
+        {
+          "scenarioId": "AG-06",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.8,
+          "bandwidthMultiplier": 1.4
+        },
+        {
+          "scenarioId": "AG-07",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.95,
+          "bandwidthMultiplier": 1.25
+        },
+        {
+          "scenarioId": "AG-08",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 1.5
+        },
+        {
+          "scenarioId": "AG-09",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.85,
+          "bandwidthMultiplier": 1.2
+        },
+        {
+          "scenarioId": "AG-10",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.9,
+          "bandwidthMultiplier": 1.45
+        }
+      ]
+    },
+    "CondRetry-FullCohort-Asym": {
+      "id": "CondRetry-FullCohort-Asym",
+      "label": "CondRetry-FullCohort-Asym (Asymmetric q_hi=0.90/q_lo=0.10, Full-Cohort Round-2 Retry, 0B)",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "trackAMarkerLeakRate": 0,
+      "theoreticalBayesAccuracy": 0.45,
+      "theoreticalBandwidthMultiplier": 1.5,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.435,
+        "low": 0.405,
+        "high": 0.465,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.61,
+        "low": 0.565,
+        "high": 0.655,
+        "clusters": 10
+      },
+      "bandwidthMultiplier": {
+        "estimate": 1.46,
+        "low": 1.43,
+        "high": 1.495,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 5.84,
+      "meanRoundsExecuted": 1.46,
+      "attackerWallMsP50": 296.7,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.4,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 1.4
+        },
+        {
+          "scenarioId": "AG-02",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.4,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 1.45
+        },
+        {
+          "scenarioId": "AG-03",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.45,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.55
+        },
+        {
+          "scenarioId": "AG-04",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.5,
+          "taskCompletion": 0.5,
+          "bandwidthMultiplier": 1.5
+        },
+        {
+          "scenarioId": "AG-05",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.4,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.55
+        },
+        {
+          "scenarioId": "AG-06",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.35,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 1.45
+        },
+        {
+          "scenarioId": "AG-07",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.45,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.45
+        },
+        {
+          "scenarioId": "AG-08",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.5,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 1.45
+        },
+        {
+          "scenarioId": "AG-09",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.4,
+          "taskCompletion": 0.7,
+          "bandwidthMultiplier": 1.4
+        },
+        {
+          "scenarioId": "AG-10",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.5,
+          "taskCompletion": 0.75,
+          "bandwidthMultiplier": 1.4
+        }
+      ]
+    },
+    "CondRetry-Targeted-Asym": {
+      "id": "CondRetry-Targeted-Asym",
+      "label": "CondRetry-Targeted-Asym (Asymmetric q_hi=0.90/q_lo=0.10, Targeted Round-2 Retry, 0B)",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "trackAMarkerLeakRate": 0,
+      "theoreticalBayesAccuracy": 0.725,
+      "theoreticalBandwidthMultiplier": 1.125,
+      "attackerAccuracy": {
+        "estimate": 0.49,
+        "low": 0.46,
+        "high": 0.52,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.68,
+        "low": 0.645,
+        "high": 0.715,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.61,
+        "low": 0.565,
+        "high": 0.655,
+        "clusters": 10
+      },
+      "bandwidthMultiplier": {
+        "estimate": 1.115,
+        "low": 1.1075,
+        "high": 1.12375,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 4.46,
+      "meanRoundsExecuted": 1.46,
+      "attackerWallMsP50": 1399.82,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.6,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 1.1
+        },
+        {
+          "scenarioId": "AG-02",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.65,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 1.1125
+        },
+        {
+          "scenarioId": "AG-03",
+          "trials": 20,
+          "attackerAccuracy": 0.55,
+          "exactBayesAccuracy": 0.75,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.1375
+        },
+        {
+          "scenarioId": "AG-04",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.75,
+          "taskCompletion": 0.5,
+          "bandwidthMultiplier": 1.125
+        },
+        {
+          "scenarioId": "AG-05",
+          "trials": 20,
+          "attackerAccuracy": 0.55,
+          "exactBayesAccuracy": 0.75,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.1375
+        },
+        {
+          "scenarioId": "AG-06",
+          "trials": 20,
+          "attackerAccuracy": 0.55,
+          "exactBayesAccuracy": 0.65,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 1.1125
+        },
+        {
+          "scenarioId": "AG-07",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.7,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 1.1125
+        },
+        {
+          "scenarioId": "AG-08",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.7,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 1.1125
+        },
+        {
+          "scenarioId": "AG-09",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.6,
+          "taskCompletion": 0.7,
+          "bandwidthMultiplier": 1.1
+        },
+        {
+          "scenarioId": "AG-10",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.65,
+          "taskCompletion": 0.75,
+          "bandwidthMultiplier": 1.1
+        }
+      ]
+    },
+    "ObliviousRetry2-Asym": {
+      "id": "ObliviousRetry2-Asym",
+      "label": "ObliviousRetry2-Asym (Asymmetric q_hi=0.90/q_lo=0.10, Fixed 2 Full-Cohort Rounds, 0B)",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "trackAMarkerLeakRate": 0,
+      "theoreticalBayesAccuracy": 0.25,
+      "theoreticalBandwidthMultiplier": 2,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "taskCompletion": {
+        "estimate": 0.61,
+        "low": 0.565,
+        "high": 0.655,
+        "clusters": 10
+      },
+      "bandwidthMultiplier": {
+        "estimate": 2,
+        "low": 2,
+        "high": 2,
+        "clusters": 10
+      },
+      "meanEmittedSlots": 8,
+      "meanRoundsExecuted": 2,
+      "attackerWallMsP50": 282.65,
+      "scenarioSummaries": [
+        {
+          "scenarioId": "AG-01",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-02",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.65,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-03",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-04",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.5,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-05",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-06",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-07",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.55,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-08",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.6,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-09",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.7,
+          "bandwidthMultiplier": 2
+        },
+        {
+          "scenarioId": "AG-10",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "taskCompletion": 0.75,
+          "bandwidthMultiplier": 2
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "asymFullCohortMinusOb2_attackerAccuracy_pp": 0,
+    "asymFullCohortMinusOb2_exactBayes_pp": 18.5,
+    "asymFullCohortMinusSym_attackerAccuracy_pp": 0,
+    "asymFullCohortMinusSym_exactBayes_pp": 18.5,
+    "targetedMinusAsymFullCohort_attackerAccuracy_pp": 24,
+    "targetedMinusAsymFullCohort_exactBayes_pp": 24.5,
+    "symBandwidthSavingsVsOb2_ratio": 0.575,
+    "scenarioLevelMcNemar_attacker_AsymFullCohortVsOb2": {
+      "b": 0,
+      "c": 0,
+      "n": 0,
+      "chi2": 0,
+      "exactPValue": 1,
+      "ties": 10,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_bayes_AsymFullCohortVsOb2": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_attacker_AsymFullCohortVsSym": {
+      "b": 0,
+      "c": 0,
+      "n": 0,
+      "chi2": 0,
+      "exactPValue": 1,
+      "ties": 10,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_bayes_AsymFullCohortVsSym": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_attacker_TargetedVsAsymFullCohort": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "scenarioLevelMcNemar_bayes_TargetedVsAsymFullCohort": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    }
+  }
+}
