@@ -1,0 +1,22 @@
+{
+  "runId": "ollama-qwen2.5-3b-batch-oblivious-2026-12-21T15-35-44",
+  "experiment": "batch-oblivious-parallel-broadcast",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "logicalRounds": 2,
+  "seed": 42,
+  "temperature": 0.2,
+  "attackerMode": "scaffolded",
+  "gitSha": "4d98b6b1d8a613adac8ee7f908b6d45f177dbd88",
+  "totalWallSec": 425.44,
+  "totalCalls": 600,
+  "failedCalls": 0,
+  "sha256": {
+    "metrics.json": "ae4189f5ca48d54ebd74adcea5cb0b29cfc509b17e3184436d4e319cea93b280",
+    "traces.jsonl": "2519c99218aa4ad842e3e8206af56355987aed1a09aad8b2f93df32cc4f79ff7"
+  },
+  "createdAt": "2026-12-21T15:42:49.987Z"
+}

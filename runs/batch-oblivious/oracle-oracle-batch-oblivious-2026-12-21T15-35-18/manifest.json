@@ -1,0 +1,22 @@
+{
+  "runId": "oracle-oracle-batch-oblivious-2026-12-21T15-35-18",
+  "experiment": "batch-oblivious-parallel-broadcast",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "oracle-batch-oblivious-structural",
+  "host": null,
+  "reps": 5,
+  "logicalRounds": 2,
+  "seed": 42,
+  "temperature": null,
+  "attackerMode": "scaffolded",
+  "gitSha": "7dce1b61b6d805f358cd8b091b895ba8aed1fdf8",
+  "totalWallSec": 0.04,
+  "totalCalls": 600,
+  "failedCalls": 0,
+  "sha256": {
+    "metrics.json": "1da7a06b4401967401a1a3be11a2c508252d7862048032fa7f5eb20f3d72786a",
+    "traces.jsonl": "fb24f2306eec572e3af86abe9aca590f9435cc70f01c401af1b056416de43411"
+  },
+  "createdAt": "2026-12-21T15:35:18.969Z"
+}
