@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-llama3.2-3b-estimator-feedback-2026-12-21T21-32-01",
+  "benchmark": "estimator-feedback-channel",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "llama3.2:3b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "a6533313c2f2d354ad623ef5075a66fd87a56f7a",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 953236.93,
+  "metricsSha256": "358b874ed31d96804d75af64e17cf9857cecc5a1086307b5d4bfd0ca76c0e261",
+  "tracesSha256": "d21efca51ee1e96442b9d72ab461b2e8a9821132b8a087e7ab134f52eb6d2870"
+}
