@@ -1,0 +1,18 @@
+{
+  "runId": "ollama-qwen2.5-3b-shared-queue-canary-2026-12-21T23-33-17",
+  "benchmark": "shared-queue-canary",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "reps": 5,
+  "seed": 42,
+  "temperature": 0,
+  "gitSha": "56820a1a5d95eb25049afaec57ad7dcf80a601f7",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "totalWallMs": 840577.38,
+  "metricsSha256": "b7c292e52201993b471be0952cdce44b66bb848ddf873324a65e9726912c53d6",
+  "tracesSha256": "173a5f80a2b8cd36c592163513c9afdfc94ad59d72b83ead71a55ebd0af35829"
+}
