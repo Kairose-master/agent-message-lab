@@ -1,0 +1,21 @@
+{
+  "runId": "ollama-qwen2.5-3b-barrier-straggler-2026-12-21T16-24-50",
+  "benchmark": "barrier-straggler",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "gitCommit": "5866947e34e0a82daff0fe6dfd00c62205d5287d",
+  "reps": 5,
+  "logicalRounds": 2,
+  "seed": 42,
+  "temperature": 0.2,
+  "startedAt": "2026-12-21T16:24:50.602Z",
+  "completedAt": "2026-12-21T16:38:26.411Z",
+  "wallTimeSec": 815.82,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "metricsSha256": "a01909361a7183b17a97fafd536185920050775ee8fa5c8c2e5ad59b74b3603d",
+  "tracesSha256": "87953206c193a2798429ee4af55e967ab747eba557256f86e10c935933dd64c4"
+}
