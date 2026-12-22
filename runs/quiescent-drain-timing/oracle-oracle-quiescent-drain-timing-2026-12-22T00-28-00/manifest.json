@@ -1,0 +1,21 @@
+{
+  "runId": "oracle-oracle-quiescent-drain-timing-2026-12-22T00-28-00",
+  "benchmark": "quiescent-drain-timing",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local-oracle",
+  "gitSha": "3e183ec88c050e17654a8ec1cffb1887a49139b2",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 0.07,
+  "startedAt": "2026-12-22T00:28:00.143Z",
+  "finishedAt": "2026-12-22T00:28:00.209Z",
+  "sha256": {
+    "metrics": "7eb357199cb18ef3e1f9d43f8b47ea9e98947c49c5298078cd2b535cd84b25cb",
+    "traces": "90c94c8d7ca10ca050e9ae9d7d282fec7a617f8520588065a2ebe3a2716eea29"
+  }
+}
