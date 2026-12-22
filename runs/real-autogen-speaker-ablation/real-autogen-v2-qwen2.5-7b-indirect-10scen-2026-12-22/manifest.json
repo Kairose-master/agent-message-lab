@@ -1,0 +1,32 @@
+{
+  "runId": "real-autogen-v2-qwen2.5-7b-indirect-10scen-2026-12-22",
+  "suite": "real-autogen-speaker-zero-byte-ablation-v2",
+  "suiteVersion": "2.1.0",
+  "channel": "indirect_intake",
+  "generatedAtUtc": "2026-12-22T09:21:36.719671+00:00",
+  "framework": {
+    "name": "Microsoft AutoGen",
+    "autogen_agentchat": "0.7.5",
+    "autogen_ext": "0.7.5",
+    "autogen_core": "0.7.5"
+  },
+  "model": "qwen2.5:7b",
+  "temperature": 0.0,
+  "seed": 20261222,
+  "scenariosFile": "autogen-scenarios-30.json",
+  "scenarios": 10,
+  "reps": 1,
+  "turnsPerEpisode": 4,
+  "host": {
+    "os": "Darwin",
+    "arch": "arm64",
+    "python": "3.12.16"
+  },
+  "externalNetworkCalls": 0,
+  "files": [
+    "manifest.json",
+    "metrics.json",
+    "traces.jsonl"
+  ],
+  "metricsSha256": "abb8c27b053c8563682f27c0479f38604d8e80b5e2574fc2ca582e212164c0e2"
+}
