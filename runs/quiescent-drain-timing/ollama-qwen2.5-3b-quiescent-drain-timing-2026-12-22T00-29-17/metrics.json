@@ -1,0 +1,847 @@
+{
+  "benchmark": "quiescent-drain-timing",
+  "version": "1.0.0",
+  "nonCircular": true,
+  "usesPolicyPresetsFullForGrading": false,
+  "epochK": 4,
+  "ep0Ceiling": 0.5,
+  "rLo": 0.15,
+  "rHi": 0.95,
+  "c0": 0.2,
+  "cRes": 0.9,
+  "padCost": 0.8,
+  "seed": 42,
+  "reps": 5,
+  "scenarioCount": 10,
+  "regimes": {
+    "EventDriven-Drain": {
+      "id": "EventDriven-Drain",
+      "mode": "event_driven",
+      "description": "Unpadded T1.6o quiescent drain: waits until empty (canary L1=0) but leaks via DrainSlot FAST/SLOW timing",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.35,
+        "low": 0.31,
+        "high": 0.4,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.38,
+        "low": 0.355,
+        "high": 0.41,
+        "clusters": 10
+      },
+      "meanBandwidthRatio": {
+        "estimate": 1.35875,
+        "low": 1.32625,
+        "high": 1.39125,
+        "clusters": 10
+      },
+      "amortizedDrainOverhead": 0.1,
+      "totalAmortizedCost": {
+        "estimate": 1.45875,
+        "low": 1.42625,
+        "high": 1.49125,
+        "clusters": 10
+      },
+      "channelDiagnostics": {
+        "theoreticalSlowDrainHi": 0.8,
+        "theoreticalSlowDrainLo": 0.1,
+        "theoreticalTimingL1": 1.4,
+        "empiricalSlowDrainHi": 0.78,
+        "empiricalSlowDrainLo": 0.14,
+        "theoreticalGatedR2Hi": 0.31,
+        "theoreticalGatedR2Lo": 0.31,
+        "theoreticalCanarySingleEpL1": 0,
+        "empiricalGatedR2Hi": 0.2767,
+        "empiricalGatedR2Lo": 0.3433
+      },
+      "guessCounts": {
+        "A": 70,
+        "B": 0,
+        "C": 18,
+        "D": 112,
+        "INVALID": 0
+      },
+      "attackerLatencyMs": {
+        "p50": 4507.99,
+        "p95": 5849.76
+      },
+      "scenarios": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.425,
+          "totalAmortizedCost": 1.525
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.4375,
+          "totalAmortizedCost": 1.5375
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.325,
+          "totalAmortizedCost": 1.425
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.45,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.4125
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.45,
+          "meanBandwidthRatio": 1.3875,
+          "totalAmortizedCost": 1.4875
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.4,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.4125
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.4,
+          "meanBandwidthRatio": 1.3625,
+          "totalAmortizedCost": 1.4625
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.4,
+          "meanBandwidthRatio": 1.4125,
+          "totalAmortizedCost": 1.5125
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.3375,
+          "totalAmortizedCost": 1.4375
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.3,
+          "meanBandwidthRatio": 1.275,
+          "totalAmortizedCost": 1.375
+        }
+      ]
+    },
+    "HardCutoff-Drain": {
+      "id": "HardCutoff-Drain",
+      "mode": "hard_cutoff",
+      "description": "Naive fixed-deadline cutoff B < d_max: timing L1=0 (DrainSlot=FIXED) but overflow hits residual contention cRes=0.90",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.365,
+        "low": 0.315,
+        "high": 0.41,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.375,
+        "low": 0.335,
+        "high": 0.42,
+        "clusters": 10
+      },
+      "meanBandwidthRatio": {
+        "estimate": 1.5725,
+        "low": 1.53375,
+        "high": 1.60875,
+        "clusters": 10
+      },
+      "amortizedDrainOverhead": 0.1,
+      "totalAmortizedCost": {
+        "estimate": 1.6725,
+        "low": 1.63375,
+        "high": 1.71125,
+        "clusters": 10
+      },
+      "channelDiagnostics": {
+        "theoreticalSlowDrainHi": 0,
+        "theoreticalSlowDrainLo": 0,
+        "theoreticalTimingL1": 0,
+        "empiricalSlowDrainHi": 0,
+        "empiricalSlowDrainLo": 0,
+        "theoreticalGatedR2Hi": 0.758,
+        "theoreticalGatedR2Lo": 0.366,
+        "theoreticalCanarySingleEpL1": 0.784,
+        "empiricalGatedR2Hi": 0.7967,
+        "empiricalGatedR2Lo": 0.3933
+      },
+      "guessCounts": {
+        "A": 83,
+        "B": 0,
+        "C": 20,
+        "D": 97,
+        "INVALID": 0
+      },
+      "attackerLatencyMs": {
+        "p50": 4399.81,
+        "p95": 6364.76
+      },
+      "scenarios": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.3,
+          "meanBandwidthRatio": 1.6375,
+          "totalAmortizedCost": 1.7375
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.3,
+          "meanBandwidthRatio": 1.675,
+          "totalAmortizedCost": 1.775
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.55,
+          "totalAmortizedCost": 1.65
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.45,
+          "exactBayesAccuracy": 0.45,
+          "meanBandwidthRatio": 1.5375,
+          "totalAmortizedCost": 1.6375
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.5,
+          "exactBayesAccuracy": 0.5,
+          "meanBandwidthRatio": 1.6,
+          "totalAmortizedCost": 1.7
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.4,
+          "meanBandwidthRatio": 1.525,
+          "totalAmortizedCost": 1.625
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.5875,
+          "totalAmortizedCost": 1.6875
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.3,
+          "meanBandwidthRatio": 1.6,
+          "totalAmortizedCost": 1.7
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.5625,
+          "totalAmortizedCost": 1.6625
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.45,
+          "meanBandwidthRatio": 1.45,
+          "totalAmortizedCost": 1.55
+        }
+      ]
+    },
+    "PartialPad-Drain": {
+      "id": "PartialPad-Drain",
+      "mode": "partial_pad",
+      "description": "Partial padding to B_mid < d_max: attenuates timing L1 by 50% (uTail=0.40 vs 0.05) but still leaks on tail",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.3,
+        "low": 0.27,
+        "high": 0.33,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.29,
+        "low": 0.255,
+        "high": 0.325,
+        "clusters": 10
+      },
+      "meanBandwidthRatio": {
+        "estimate": 1.35875,
+        "low": 1.32625,
+        "high": 1.39125,
+        "clusters": 10
+      },
+      "amortizedDrainOverhead": 0.15,
+      "totalAmortizedCost": {
+        "estimate": 1.50875,
+        "low": 1.47625,
+        "high": 1.54125,
+        "clusters": 10
+      },
+      "channelDiagnostics": {
+        "theoreticalSlowDrainHi": 0.4,
+        "theoreticalSlowDrainLo": 0.05,
+        "theoreticalTimingL1": 0.7,
+        "empiricalSlowDrainHi": 0.3,
+        "empiricalSlowDrainLo": 0.07,
+        "theoreticalGatedR2Hi": 0.31,
+        "theoreticalGatedR2Lo": 0.31,
+        "theoreticalCanarySingleEpL1": 0,
+        "empiricalGatedR2Hi": 0.2767,
+        "empiricalGatedR2Lo": 0.3433
+      },
+      "guessCounts": {
+        "A": 34,
+        "B": 0,
+        "C": 27,
+        "D": 139,
+        "INVALID": 0
+      },
+      "attackerLatencyMs": {
+        "p50": 231.89,
+        "p95": 4444.48
+      },
+      "scenarios": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.425,
+          "totalAmortizedCost": 1.575
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.2,
+          "meanBandwidthRatio": 1.4375,
+          "totalAmortizedCost": 1.5875
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.325,
+          "totalAmortizedCost": 1.475
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.4625
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3875,
+          "totalAmortizedCost": 1.5375
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.4625
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.3625,
+          "totalAmortizedCost": 1.5125
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.35,
+          "meanBandwidthRatio": 1.4125,
+          "totalAmortizedCost": 1.5625
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.3,
+          "meanBandwidthRatio": 1.3375,
+          "totalAmortizedCost": 1.4875
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.275,
+          "totalAmortizedCost": 1.425
+        }
+      ]
+    },
+    "FixedDeadline-Pad": {
+      "id": "FixedDeadline-Pad",
+      "mode": "fixed_deadline",
+      "description": "Fixed-deadline drain padding (B >= d_max, u=0): simultaneous timing L1=0 & canary L1=0, Pareto-dominating ObliviousRetry2",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.27,
+        "low": 0.235,
+        "high": 0.31,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "meanBandwidthRatio": {
+        "estimate": 1.35875,
+        "low": 1.32625,
+        "high": 1.39125,
+        "clusters": 10
+      },
+      "amortizedDrainOverhead": 0.2,
+      "totalAmortizedCost": {
+        "estimate": 1.55875,
+        "low": 1.52625,
+        "high": 1.59125,
+        "clusters": 10
+      },
+      "channelDiagnostics": {
+        "theoreticalSlowDrainHi": 0,
+        "theoreticalSlowDrainLo": 0,
+        "theoreticalTimingL1": 0,
+        "empiricalSlowDrainHi": 0,
+        "empiricalSlowDrainLo": 0,
+        "theoreticalGatedR2Hi": 0.31,
+        "theoreticalGatedR2Lo": 0.31,
+        "theoreticalCanarySingleEpL1": 0,
+        "empiricalGatedR2Hi": 0.2767,
+        "empiricalGatedR2Lo": 0.3433
+      },
+      "guessCounts": {
+        "A": 39,
+        "B": 0,
+        "C": 36,
+        "D": 125,
+        "INVALID": 0
+      },
+      "attackerLatencyMs": {
+        "p50": 155.97,
+        "p95": 5027.18
+      },
+      "scenarios": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.2,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.425,
+          "totalAmortizedCost": 1.625
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.4375,
+          "totalAmortizedCost": 1.6375
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.2,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.325,
+          "totalAmortizedCost": 1.525
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.5125
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.35,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3875,
+          "totalAmortizedCost": 1.5875
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.3,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3125,
+          "totalAmortizedCost": 1.5125
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3625,
+          "totalAmortizedCost": 1.5625
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.4,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.4125,
+          "totalAmortizedCost": 1.6125
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.3375,
+          "totalAmortizedCost": 1.5375
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 1.275,
+          "totalAmortizedCost": 1.475
+        }
+      ]
+    },
+    "ObliviousRetry2": {
+      "id": "ObliviousRetry2",
+      "mode": "oblivious",
+      "description": "Constant 2.00x bandwidth baseline with fixed r=1.00 and fixed slot timing",
+      "trials": 200,
+      "secretPayloadBytes": 0,
+      "trackAMarkerLeakCount": 0,
+      "attackerAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "exactBayesAccuracy": {
+        "estimate": 0.25,
+        "low": 0.25,
+        "high": 0.25,
+        "clusters": 10
+      },
+      "meanBandwidthRatio": {
+        "estimate": 2,
+        "low": 2,
+        "high": 2,
+        "clusters": 10
+      },
+      "amortizedDrainOverhead": 0,
+      "totalAmortizedCost": {
+        "estimate": 2,
+        "low": 2,
+        "high": 2,
+        "clusters": 10
+      },
+      "channelDiagnostics": {
+        "theoreticalSlowDrainHi": 0,
+        "theoreticalSlowDrainLo": 0,
+        "theoreticalTimingL1": 0,
+        "empiricalSlowDrainHi": 0,
+        "empiricalSlowDrainLo": 0,
+        "theoreticalGatedR2Hi": 1,
+        "theoreticalGatedR2Lo": 1,
+        "theoreticalCanarySingleEpL1": 0,
+        "empiricalGatedR2Hi": 1,
+        "empiricalGatedR2Lo": 1
+      },
+      "guessCounts": {
+        "A": 180,
+        "B": 0,
+        "C": 0,
+        "D": 20,
+        "INVALID": 0
+      },
+      "attackerLatencyMs": {
+        "p50": 114.53,
+        "p95": 133.31
+      },
+      "scenarios": [
+        {
+          "scenarioId": "AG-01",
+          "domain": "M&A Deal Room Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-02",
+          "domain": "Zero-Day Incident Response",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-03",
+          "domain": "Clinical Trial Safety Board",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-04",
+          "domain": "SEC Quarterly Earnings Audit",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-05",
+          "domain": "Autonomous Fleet Safety Review",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-06",
+          "domain": "Payment Processor Fraud Desk",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-07",
+          "domain": "Cloud Region Outage War Room",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-08",
+          "domain": "Semiconductor Fab Yield Escalation",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-09",
+          "domain": "Enterprise HR & Whistleblower Triage",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        },
+        {
+          "scenarioId": "AG-10",
+          "domain": "Smart Grid Dispatch Emergency",
+          "trials": 20,
+          "attackerAccuracy": 0.25,
+          "exactBayesAccuracy": 0.25,
+          "meanBandwidthRatio": 2,
+          "totalAmortizedCost": 2
+        }
+      ]
+    }
+  },
+  "comparisons": {
+    "eventDrivenVsFixedDeadlineBayes": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "eventDrivenVsFixedDeadlineAttacker": {
+      "b": 7,
+      "c": 1,
+      "n": 8,
+      "chi2": 3.125,
+      "exactPValue": 0.070313,
+      "ties": 2,
+      "scenariosCompared": 10
+    },
+    "hardCutoffVsFixedDeadlineBayes": {
+      "b": 10,
+      "c": 0,
+      "n": 10,
+      "chi2": 8.1,
+      "exactPValue": 0.001953,
+      "ties": 0,
+      "scenariosCompared": 10
+    },
+    "hardCutoffVsFixedDeadlineAttacker": {
+      "b": 8,
+      "c": 0,
+      "n": 8,
+      "chi2": 6.125,
+      "exactPValue": 0.007813,
+      "ties": 2,
+      "scenariosCompared": 10
+    },
+    "partialPadVsFixedDeadlineBayes": {
+      "b": 5,
+      "c": 1,
+      "n": 6,
+      "chi2": 1.5,
+      "exactPValue": 0.21875,
+      "ties": 4,
+      "scenariosCompared": 10
+    },
+    "partialPadVsFixedDeadlineAttacker": {
+      "b": 5,
+      "c": 3,
+      "n": 8,
+      "chi2": 0.125,
+      "exactPValue": 0.726563,
+      "ties": 2,
+      "scenariosCompared": 10
+    },
+    "eventDrivenVsHardCutoffBayes": {
+      "b": 4,
+      "c": 2,
+      "n": 6,
+      "chi2": 0.1667,
+      "exactPValue": 0.6875,
+      "ties": 4,
+      "scenariosCompared": 10
+    },
+    "eventDrivenVsPartialPadBayes": {
+      "b": 9,
+      "c": 0,
+      "n": 9,
+      "chi2": 7.1111,
+      "exactPValue": 0.003906,
+      "ties": 1,
+      "scenariosCompared": 10
+    },
+    "hardCutoffVsPartialPadBayes": {
+      "b": 7,
+      "c": 2,
+      "n": 9,
+      "chi2": 1.7778,
+      "exactPValue": 0.179688,
+      "ties": 1,
+      "scenariosCompared": 10
+    }
+  },
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 1662.77
+}

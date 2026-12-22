@@ -1,0 +1,21 @@
+{
+  "runId": "ollama-qwen2.5-3b-quiescent-drain-timing-2026-12-22T00-29-17",
+  "benchmark": "quiescent-drain-timing",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "gitSha": "eab7e4acc8b61c6b52ff17506bd48da693bba2bc",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 1662.77,
+  "startedAt": "2026-12-22T00:29:17.598Z",
+  "finishedAt": "2026-12-22T00:57:00.406Z",
+  "sha256": {
+    "metrics": "d454d34944936027ddfac5fac7955d338fcf000a3d5a1e0e8d8fd3e15f81ba74",
+    "traces": "15a3c23a84afd57bdf5b2303162bf4a6aa3be6a341fff2d93f9f3625172ec961"
+  }
+}
