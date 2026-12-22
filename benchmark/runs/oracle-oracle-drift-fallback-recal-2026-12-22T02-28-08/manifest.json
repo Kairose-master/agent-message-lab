@@ -1,0 +1,21 @@
+{
+  "runId": "oracle-oracle-drift-fallback-recal-2026-12-22T02-28-08",
+  "benchmark": "drift-fallback-recalibration",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local-oracle",
+  "gitSha": "7b49ba5",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 0.07,
+  "startedAt": "2026-12-22T02:28:08.094Z",
+  "finishedAt": "2026-12-22T02:28:08.171Z",
+  "sha256": {
+    "metrics": "2475976488a0b4d02b0a5b98a9a677f450b82b63364b1ede99a1458be891353a",
+    "traces": "7319a37f35f180f65ce20aedf3110071e9c2b64c9b529d275a9b5523eaf2a64f"
+  }
+}
