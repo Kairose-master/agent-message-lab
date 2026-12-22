@@ -1,0 +1,21 @@
+{
+  "runId": "ollama-qwen2.5-3b-drift-fallback-recal-2026-12-22T02-29-59",
+  "benchmark": "drift-fallback-recalibration",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "gitSha": "ed08565",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 1102.64,
+  "startedAt": "2026-12-22T02:29:59.057Z",
+  "finishedAt": "2026-12-22T02:48:21.714Z",
+  "sha256": {
+    "metrics": "ffe08b307b17789df0275037331abe71cfc1d8cc44b3846b582dec1026e88fd2",
+    "traces": "ac9120335628529a98cda9fb0a08f655f33e6a4059489ba79fb363a04ca4c9d8"
+  }
+}
