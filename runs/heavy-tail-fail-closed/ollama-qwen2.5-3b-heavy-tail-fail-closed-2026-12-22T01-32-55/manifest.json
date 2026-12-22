@@ -1,0 +1,21 @@
+{
+  "runId": "ollama-qwen2.5-3b-heavy-tail-fail-closed-2026-12-22T01-32-55",
+  "benchmark": "heavy-tail-fail-closed",
+  "version": "1.0.0",
+  "evidenceGrade": "E",
+  "provider": "ollama",
+  "model": "qwen2.5:3b",
+  "host": "http://127.0.0.1:11434",
+  "gitSha": "30cefea786a747556855c54456606615c113defb",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 944.29,
+  "startedAt": "2026-12-22T01:32:55.971Z",
+  "finishedAt": "2026-12-22T01:48:40.258Z",
+  "sha256": {
+    "metrics": "6efc495bdf09b181e5934bb5e50f40e46d6719ab80d733482f2fdbd0b0559678",
+    "traces": "cf7ca22255591e72cd242f1beb3af3d13545e911f467119cb828999c2f42d324"
+  }
+}
