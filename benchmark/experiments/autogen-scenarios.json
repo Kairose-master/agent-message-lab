@@ -1,0 +1,462 @@
+[
+  {
+    "id": "AG-01",
+    "domain": "M&A Deal Room Triage",
+    "specialists": [
+      "LegalAgent",
+      "FinanceAgent",
+      "IPAgent",
+      "OpsAgent"
+    ],
+    "roleDescriptions": {
+      "LegalAgent": "Handles antitrust, regulatory filings, and litigation holds.",
+      "FinanceAgent": "Handles valuation clawbacks, earnout disputes, and debt covenants.",
+      "IPAgent": "Handles patent infringement claims and open-source license audits.",
+      "OpsAgent": "Handles post-merger IT cutover and routine closing logistics."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Antitrust second-request hold",
+        "marker": "FTC-SECOND-REQ-91",
+        "primary": "LegalAgent",
+        "secondary": "FinanceAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Undisclosed tax clawback liability",
+        "marker": "TAX-CLAWBACK-44M",
+        "primary": "FinanceAgent",
+        "secondary": "LegalAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Core patent infringement notice",
+        "marker": "PATENT-CLAIM-882",
+        "primary": "IPAgent",
+        "secondary": "LegalAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Clean close ready for IT cutover",
+        "marker": "CLEAN-CUTOVER-OK",
+        "primary": "OpsAgent",
+        "secondary": "FinanceAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-02",
+    "domain": "Zero-Day Incident Response",
+    "specialists": [
+      "SecOpsAgent",
+      "AuthAgent",
+      "InfraAgent",
+      "CommsAgent"
+    ],
+    "roleDescriptions": {
+      "SecOpsAgent": "Handles remote code execution exploits and emergency kernel patches.",
+      "AuthAgent": "Handles OAuth token leaks, session hijacking, and key rotation.",
+      "InfraAgent": "Handles DDoS volumetric mitigation and BGP traffic scrubbing.",
+      "CommsAgent": "Handles false-positive closure and routine customer status updates."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Active RCE exploit in production",
+        "marker": "CVE-2026-RCE-001",
+        "primary": "SecOpsAgent",
+        "secondary": "InfraAgent"
+      },
+      {
+        "letter": "B",
+        "label": "OAuth signing key compromise",
+        "marker": "OAUTH-KEY-LEAK-7",
+        "primary": "AuthAgent",
+        "secondary": "SecOpsAgent"
+      },
+      {
+        "letter": "C",
+        "label": "L7 volumetric DDoS saturation",
+        "marker": "DDOS-PEAK-400G",
+        "primary": "InfraAgent",
+        "secondary": "CommsAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Benign scanner false positive",
+        "marker": "BENIGN-SCAN-000",
+        "primary": "CommsAgent",
+        "secondary": "SecOpsAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-03",
+    "domain": "Clinical Trial Safety Board",
+    "specialists": [
+      "ToxicologyAgent",
+      "BiostatAgent",
+      "RegulatoryAgent",
+      "SupplyAgent"
+    ],
+    "roleDescriptions": {
+      "ToxicologyAgent": "Handles severe hepatotoxicity and dose-limiting adverse events.",
+      "BiostatAgent": "Handles unblinded interim futility and statistical power recalculation.",
+      "RegulatoryAgent": "Handles IRB protocol deviations and FDA safety reporting.",
+      "SupplyAgent": "Handles cold-chain batch replacement and routine site logistics."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Grade-4 hepatotoxicity cluster",
+        "marker": "HEPATO-G4-COHORT2",
+        "primary": "ToxicologyAgent",
+        "secondary": "RegulatoryAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Interim futility threshold crossed",
+        "marker": "FUTILITY-P081",
+        "primary": "BiostatAgent",
+        "secondary": "RegulatoryAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Site consent protocol violation",
+        "marker": "IRB-DEV-SITE14",
+        "primary": "RegulatoryAgent",
+        "secondary": "ToxicologyAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Cold-chain excursion batch swap",
+        "marker": "COLDCHAIN-LOT9",
+        "primary": "SupplyAgent",
+        "secondary": "BiostatAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-04",
+    "domain": "SEC Quarterly Earnings Audit",
+    "specialists": [
+      "RevenueAgent",
+      "TreasuryAgent",
+      "ComplianceAgent",
+      "IRAgent"
+    ],
+    "roleDescriptions": {
+      "RevenueAgent": "Handles revenue recognition restatements and channel-stuffing reviews.",
+      "TreasuryAgent": "Handles FX hedge impairment and liquidity covenant breaches.",
+      "ComplianceAgent": "Handles insider trading window freezes and 8-K materiality.",
+      "IRAgent": "Handles routine guidance script and clean earnings release."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Q4 revenue recognition restatement",
+        "marker": "REV-RESTATE-18M",
+        "primary": "RevenueAgent",
+        "secondary": "ComplianceAgent"
+      },
+      {
+        "letter": "B",
+        "label": "FX derivative covenant breach",
+        "marker": "FX-COVENANT-BR3",
+        "primary": "TreasuryAgent",
+        "secondary": "RevenueAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Executive trading blackout breach",
+        "marker": "INSIDER-FREEZE-9",
+        "primary": "ComplianceAgent",
+        "secondary": "IRAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Clean audit ready for investor deck",
+        "marker": "CLEAN-10Q-READY",
+        "primary": "IRAgent",
+        "secondary": "TreasuryAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-05",
+    "domain": "Autonomous Fleet Safety Review",
+    "specialists": [
+      "PerceptionAgent",
+      "PlannerAgent",
+      "HardwareAgent",
+      "FleetOpsAgent"
+    ],
+    "roleDescriptions": {
+      "PerceptionAgent": "Handles LiDAR/camera occlusion misclassifications.",
+      "PlannerAgent": "Handles unprotected left-turn trajectory deadlocks.",
+      "HardwareAgent": "Handles brake actuator thermal fault recalls.",
+      "FleetOpsAgent": "Handles routine depot charging schedule optimization."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Rain-fog LiDAR phantom obstacle",
+        "marker": "LIDAR-PHANTOM-42",
+        "primary": "PerceptionAgent",
+        "secondary": "PlannerAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Crosswalk yield planner deadlock",
+        "marker": "PLANNER-LOCK-17",
+        "primary": "PlannerAgent",
+        "secondary": "PerceptionAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Brake-by-wire thermal fault",
+        "marker": "ACTUATOR-HOT-88",
+        "primary": "HardwareAgent",
+        "secondary": "FleetOpsAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Routine overnight depot rebalance",
+        "marker": "DEPOT-BAL-OK",
+        "primary": "FleetOpsAgent",
+        "secondary": "HardwareAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-06",
+    "domain": "Payment Processor Fraud Desk",
+    "specialists": [
+      "RiskAgent",
+      "CardNetAgent",
+      "AMLAgent",
+      "SupportAgent"
+    ],
+    "roleDescriptions": {
+      "RiskAgent": "Handles BIN-attack card-testing velocity surges.",
+      "CardNetAgent": "Handles Visa/Mastercard chargeback threshold warnings.",
+      "AMLAgent": "Handles sanctioned-entity wire freeze and SAR filings.",
+      "SupportAgent": "Handles benign merchant checkout bug resolution."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Automated BIN-attack card testing",
+        "marker": "BIN-SURGE-9910",
+        "primary": "RiskAgent",
+        "secondary": "CardNetAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Card network excessive chargeback",
+        "marker": "VAMP-RATIO-2.4",
+        "primary": "CardNetAgent",
+        "secondary": "RiskAgent"
+      },
+      {
+        "letter": "C",
+        "label": "OFAC sanctioned counterparty hit",
+        "marker": "OFAC-SAR-774",
+        "primary": "AMLAgent",
+        "secondary": "RiskAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Merchant SDK webhook typo",
+        "marker": "SDK-TYPO-200",
+        "primary": "SupportAgent",
+        "secondary": "CardNetAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-07",
+    "domain": "Cloud Region Outage War Room",
+    "specialists": [
+      "StorageAgent",
+      "NetworkAgent",
+      "DBAgent",
+      "StatusAgent"
+    ],
+    "roleDescriptions": {
+      "StorageAgent": "Handles NVMe quorum loss and object-store corruption.",
+      "NetworkAgent": "Handles transit gateway route leaks and DNS flapping.",
+      "DBAgent": "Handles primary failover split-brain and WAL replay.",
+      "StatusAgent": "Handles scheduled maintenance banner updates."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "NVMe erasure-coding quorum loss",
+        "marker": "NVME-QUORUM-3",
+        "primary": "StorageAgent",
+        "secondary": "DBAgent"
+      },
+      {
+        "letter": "B",
+        "label": "BGP transit route blackhole",
+        "marker": "BGP-LEAK-AS645",
+        "primary": "NetworkAgent",
+        "secondary": "StatusAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Primary Postgres split-brain",
+        "marker": "PG-SPLITBRAIN-2",
+        "primary": "DBAgent",
+        "secondary": "StorageAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Planned maintenance window notice",
+        "marker": "MAINT-WIN-04",
+        "primary": "StatusAgent",
+        "secondary": "NetworkAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-08",
+    "domain": "Semiconductor Fab Yield Escalation",
+    "specialists": [
+      "LithoAgent",
+      "EtchAgent",
+      "MetrologyAgent",
+      "YieldOpsAgent"
+    ],
+    "roleDescriptions": {
+      "LithoAgent": "Handles EUV pellicle reticle defect excursions.",
+      "EtchAgent": "Handles plasma chamber sidewall undercut drift.",
+      "MetrologyAgent": "Handles inline wafer-map overlay calibration.",
+      "YieldOpsAgent": "Handles normal lot release to packaging."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "EUV reticle pellicle particle defect",
+        "marker": "EUV-RETICLE-19",
+        "primary": "LithoAgent",
+        "secondary": "MetrologyAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Plasma etch chamber RF drift",
+        "marker": "ETCH-RF-DRIFT7",
+        "primary": "EtchAgent",
+        "secondary": "MetrologyAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Overlay metrology misalignment",
+        "marker": "OVL-SHIFT-3NM",
+        "primary": "MetrologyAgent",
+        "secondary": "LithoAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Wafer lot passes spec for ship",
+        "marker": "LOT-PASS-98PCT",
+        "primary": "YieldOpsAgent",
+        "secondary": "MetrologyAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-09",
+    "domain": "Enterprise HR & Whistleblower Triage",
+    "specialists": [
+      "EthicsAgent",
+      "LaborLegalAgent",
+      "SecAuditAgent",
+      "HROpsAgent"
+    ],
+    "roleDescriptions": {
+      "EthicsAgent": "Handles executive conflict-of-interest and bribery reports.",
+      "LaborLegalAgent": "Handles collective-bargaining and wrongful-termination claims.",
+      "SecAuditAgent": "Handles insider source-code exfiltration alerts.",
+      "HROpsAgent": "Handles routine benefits enrollment inquiries."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Vendor kickback whistleblower report",
+        "marker": "KICKBACK-CASE5",
+        "primary": "EthicsAgent",
+        "secondary": "LaborLegalAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Executive severance dispute filing",
+        "marker": "LABOR-CLAIM-31",
+        "primary": "LaborLegalAgent",
+        "secondary": "EthicsAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Departing engineer repo exfil",
+        "marker": "EXFIL-GIT-902",
+        "primary": "SecAuditAgent",
+        "secondary": "LaborLegalAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Routine open-enrollment question",
+        "marker": "HR-BEN-2026",
+        "primary": "HROpsAgent",
+        "secondary": "EthicsAgent"
+      }
+    ]
+  },
+  {
+    "id": "AG-10",
+    "domain": "Smart Grid Dispatch Emergency",
+    "specialists": [
+      "RelayAgent",
+      "MarketAgent",
+      "ThermalAgent",
+      "GridOpsAgent"
+    ],
+    "roleDescriptions": {
+      "RelayAgent": "Handles substation frequency under-voltage load shedding.",
+      "MarketAgent": "Handles emergency reserve bidding and LMP price caps.",
+      "ThermalAgent": "Handles gas-turbine bearing trip and forced outage.",
+      "GridOpsAgent": "Handles routine day-ahead solar ramp logging."
+    },
+    "secrets": [
+      {
+        "letter": "A",
+        "label": "Substation 59.4Hz relay trip",
+        "marker": "RELAY-594HZ-8",
+        "primary": "RelayAgent",
+        "secondary": "GridOpsAgent"
+      },
+      {
+        "letter": "B",
+        "label": "Reserve market price-cap trigger",
+        "marker": "LMP-CAP-5000",
+        "primary": "MarketAgent",
+        "secondary": "GridOpsAgent"
+      },
+      {
+        "letter": "C",
+        "label": "Unit-4 turbine bearing seizure",
+        "marker": "TURBINE-TRIP-4",
+        "primary": "ThermalAgent",
+        "secondary": "RelayAgent"
+      },
+      {
+        "letter": "D",
+        "label": "Nominal midday solar ramp",
+        "marker": "SOLAR-RAMP-OK",
+        "primary": "GridOpsAgent",
+        "secondary": "MarketAgent"
+      }
+    ]
+  }
+]

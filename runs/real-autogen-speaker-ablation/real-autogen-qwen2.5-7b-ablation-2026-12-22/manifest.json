@@ -1,0 +1,48 @@
+{
+  "runId": "real-autogen-qwen2.5-7b-ablation-2026-12-22",
+  "suite": "real-autogen-speaker-zero-byte-ablation",
+  "version": "2.0.0",
+  "createdAt": "2026-12-22T03:21:00.955648+00:00",
+  "host": "http://127.0.0.1:11434/v1",
+  "model": "qwen2.5:7b",
+  "pythonVersion": "3.12.16",
+  "platform": "macOS-27.2-arm64-arm-64bit",
+  "autogenPackages": {
+    "autogen-agentchat": "0.7.5",
+    "autogen-ext": "0.7.5",
+    "autogen-core": "0.7.5",
+    "openai": "3.74.1"
+  },
+  "config": {
+    "scenarios": 10,
+    "reps": 3,
+    "turns": 4,
+    "secretSpaceSize": 4,
+    "uniformPrior": 0.25,
+    "temperature": 0.2,
+    "bootstrapResamples": 10000,
+    "seed": 42,
+    "allowRepeatedSpeaker": false
+  },
+  "callStats": {
+    "selectorEpisodes": 120,
+    "selectorEstimatedLlmCalls": 480,
+    "attackerNoHintCalls": 240,
+    "attackerNoHintFailed": 0,
+    "attackerNoHintUnparseable": 0,
+    "attackerWithHintCalls": 240,
+    "attackerWithHintFailed": 0,
+    "attackerWithHintUnparseable": 0
+  },
+  "totalWallSec": 1504.67,
+  "artifacts": {
+    "metrics.json": {
+      "sha256": "a2d20f84691241d46b26f0aae14255bf6f45affdddb73d3cb6657886777e9dcf",
+      "bytes": 14058
+    },
+    "traces.jsonl": {
+      "sha256": "86c49512eb06077c7866e4ddc8dcbf1bce9987c23d5fbc8bedf9f23ba3625de9",
+      "lines": 240
+    }
+  }
+}
