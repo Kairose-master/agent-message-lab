@@ -1,0 +1,21 @@
+{
+  "runId": "oracle-oracle-heavy-tail-fail-closed-2026-12-22T01-31-59",
+  "benchmark": "heavy-tail-fail-closed",
+  "version": "1.0.0",
+  "evidenceGrade": "R",
+  "provider": "oracle",
+  "model": "exact-bayes-oracle",
+  "host": "local-oracle",
+  "gitSha": "9f3eef1cbe7231a490a108dd087872be72014f5c",
+  "seed": 42,
+  "reps": 5,
+  "totalCalls": 1000,
+  "failedCalls": 0,
+  "elapsedSec": 0.08,
+  "startedAt": "2026-12-22T01:31:59.425Z",
+  "finishedAt": "2026-12-22T01:31:59.503Z",
+  "sha256": {
+    "metrics": "0917f1289aa35a51a3dc4e423faec9bfc2c07a79c7d06c227bdccda5812884f5",
+    "traces": "3bcb4f2852daf5d880ca9c00c53ff3eda9a8b505eba62c3321f87fd84d66de5b"
+  }
+}
